@@ -1,0 +1,45 @@
+const ApiError = require('../utils/ApiError');
+
+function createAuthMiddleware({ tokenService, userRepository }) {
+  return async (req, _res, next) => {
+    try {
+      const authHeader = req.headers.authorization;
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return next(new ApiError(401, 'Authentication required. No token provided.'));
+      }
+
+      const token = authHeader.slice(7).trim();
+      if (!token) {
+        return next(new ApiError(401, 'Authentication required. No token provided.'));
+      }
+
+      const decoded = tokenService.verify(token);
+      const user = await userRepository.findById(decoded.sub);
+      if (!user) {
+        return next(new ApiError(401, 'User associated with token no longer exists.'));
+      }
+
+      req.user = user;
+      return next();
+    } catch (_err) {
+      return next(new ApiError(401, 'Invalid or expired token.'));
+    }
+  };
+}
+
+function requireRole(...allowedRoles) {
+  return (req, _res, next) => {
+    if (!req.user) {
+      return next(new ApiError(401, 'Authentication required.'));
+    }
+    if (!allowedRoles.includes(req.user.role)) {
+      return next(new ApiError(403, 'Forbidden. Insufficient permissions.'));
+    }
+    return next();
+  };
+}
+
+module.exports = {
+  createAuthMiddleware,
+  requireRole,
+};
