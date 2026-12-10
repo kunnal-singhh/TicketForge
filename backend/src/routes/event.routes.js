@@ -7,8 +7,9 @@ const {
   addSeatsSchema,
   searchEventsQuerySchema,
 } = require('../validators/event.validator');
+const { bookTicketsSchema } = require('../validators/booking.validator');
 
-function createEventRouter({ eventController, authenticate }) {
+function createEventRouter({ eventController, bookingController, authenticate }) {
   const router = express.Router();
 
   router.use(authenticate);
@@ -17,6 +18,8 @@ function createEventRouter({ eventController, authenticate }) {
   router.get('/search', validate(searchEventsQuerySchema, 'query'), eventController.searchEvents);
   router.get('/', eventController.listUpcoming);
   router.get('/:id', eventController.getEvent);
+
+  router.post('/:id/book', validate(bookTicketsSchema), bookingController.bookEvent);
 
   router.post(
     '/',

@@ -1,8 +1,14 @@
 const express = require('express');
 const createAuthRouter = require('./auth.routes');
 const createEventRouter = require('./event.routes');
+const createBookingRouter = require('./booking.routes');
 
-function createApiRouter({ authController, eventController, authenticate }) {
+function createApiRouter({
+  authController,
+  eventController,
+  bookingController,
+  authenticate,
+}) {
   const router = express.Router();
 
   router.get('/health', (_req, res) => {
@@ -10,7 +16,8 @@ function createApiRouter({ authController, eventController, authenticate }) {
   });
 
   router.use('/auth', createAuthRouter({ authController, authenticate }));
-  router.use('/events', createEventRouter({ eventController, authenticate }));
+  router.use('/events', createEventRouter({ eventController, bookingController, authenticate }));
+  router.use('/bookings', createBookingRouter({ bookingController, authenticate }));
 
   return router;
 }
