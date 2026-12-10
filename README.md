@@ -1,0 +1,164 @@
+# SpotLock — Event Ticket Booking System
+
+**SpotLock** is a full-stack **MERN (MongoDB, Express, React, Node.js)** Event Ticket Booking System built with strict **Test-Driven Development (Red-Green-Refactor)**, **Clean Layered Architecture**, and **ACID transaction concurrency protection**.
+
+---
+
+## Key Engineering Highlights
+
+1. **Concurrency & Overselling Protection**
+   - Uses MongoDB Replica Set transactions (`TransactionManager` via `session.withTransaction`) paired with an atomic conditional update (`Event.findOneAndUpdate` matching `dateTime > now` and `seatsAvailable >= tickets`).
+   - Prevents race conditions under concurrent `Promise.all` requests so `seatsAvailable` can never drop below `0`.
+2. **Idempotent Cancellation & Double-Cancel Guard**
+   - Atomically transitions `status: "confirmed"` -> `"cancelled"` (`markCancelledIfConfirmed`) inside a transaction and restores `seatsAvailable` atomically.
+   - Duplicate cancellation requests are rejected with `409 Conflict` without double-restoring seats.
+3. **Price Snapshotting**
+   - Persists `unitPriceSnapshot` and `totalPrice = unitPriceSnapshot * tickets` at booking creation so subsequent admin price edits never alter historical booking receipts.
+4. **Clean Architecture & Dependency Injection**
+   - Backend follows `Routes -> Controllers -> Services -> Repositories -> MongoDB Models`.
+   - Services (`AuthService`, `EventService`, `BookingService`) accept repositories and infrastructure dependencies via constructor injection, enabling fast isolated unit testing alongside real MongoDB integration tests.
+5. **Strict Validation & RBAC**
+   - Request bodies and query params validated via `Zod` with structured field-level error arrays (`400 Bad Request`).
+   - JWT authentication middleware + `requireRole('ADMIN')` RBAC enforcement; public registration always assigns `USER` role.
+
+---
+
+## Tech Stack
+
+- **Backend:** Node.js, Express, JavaScript (CommonJS), Mongoose, MongoDB 7 (Replica Set `rs0`), Zod, bcryptjs, jsonwebtoken, Helmet, CORS
+- **Frontend:** React 19, Vite 8, Tailwind CSS v4, React Router v7, Axios (with JWT request & error normalization interceptors), Lucide React
+- **Testing:** Jest + Supertest (Backend unit & integration), Vitest + React Testing Library + jsdom (Frontend)
+
+---
+
+## Project Structure
+
+```text
+TicketForge/
+├── docker-compose.yml          # MongoDB 7 single-node replica set (rs0)
+├── TEST_REPORT.md              # Latest observed unit, frontend & build results
+├── backend/
+│   ├── src/
+│   │   ├── config/             # Environment & MongoDB connection
+│   │   ├── models/             # User, Event, Booking Mongoose schemas & indexes
+│   │   ├── repositories/       # Data access & TransactionManager
+│   │   ├── services/           # Domain logic (Auth, Event, Booking, Password, Token)
+│   │   ├── validators/         # Zod request & query schemas
+│   │   ├── middlewares/        # JWT auth, RBAC, Zod validate, global error handler
+│   │   ├── controllers/        # Express request/response handlers
+│   │   ├── routes/             # /api/auth, /api/events, /api/bookings
+│   │   ├── app.js              # Composition root with Dependency Injection
+│   │   ├── server.js           # HTTP entry point
+│   │   └── seed.js             # Idempotent demo accounts & sample events
+│   └── tests/
+│       ├── unit/               # Isolated unit tests (6 suites, 38 tests)
+│       └── integration/        # Express + Supertest + MongoDB suites (3 suites)
+└── frontend/
+    └── src/
+        ├── api/                # Axios client & interceptors
+        ├── components/         # Shared Navbar
+        └── features/           # auth, events, bookings, admin modules + RTL tests
+```
+
+---
+
+## Local Setup & Running
+
+### Prerequisites
+- Node.js `v20+` (verified on `v22.14.0`)
+- Docker Desktop (for MongoDB Replica Set `rs0`) or a MongoDB Atlas replica-set URI
+
+### 1. Start MongoDB Replica Set
+```powershell
+docker compose up -d
+```
+
+### 2. Configure & Start Backend
+```powershell
+cd backend
+cp .env.example .env
+npm install
+npm run seed       # Optional: seed demo ADMIN & USER accounts + sample events
+npm run dev        # Starts Express API on http://localhost:5000
+```
+
+**Seeded Demo Accounts** (when running `npm run seed`):
+- **Admin:** `admin@spotlock.dev` / `Admin@123`
+- **User:** `user@spotlock.dev` / `User@123`
+
+### 3. Configure & Start Frontend
+```powershell
+cd frontend
+cp .env.example .env
+npm install
+npm run dev        # Starts Vite dev server on http://localhost:5173
+```
+
+---
+
+## Running Tests
+
+### Backend Unit Tests & Coverage
+```powershell
+cd backend
+npm run test:unit
+npx jest tests/unit --coverage --runInBand
+```
+
+### Backend Full Integration Suite (requires MongoDB Replica Set running)
+```powershell
+cd backend
+npm run test:integration
+npm run test:coverage
+```
+
+### Frontend Component Tests & Production Build
+```powershell
+cd frontend
+npm test
+npm run build
+```
+
+See [TEST_REPORT.md](TEST_REPORT.md) for the full observed test output and coverage metrics.
+
+---
+
+## API Reference
+
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/health` | Public | Health check |
+| `POST` | `/api/auth/register` | Public | Register a `USER` account |
+| `POST` | `/api/auth/login` | Public | Authenticate and receive JWT |
+| `GET` | `/api/auth/me` | Authenticated | Get logged-in user profile |
+| `GET` | `/api/events` | Authenticated | List upcoming events sorted by `dateTime` |
+| `GET` | `/api/events/search` | Authenticated | Search by `name`, `venue`, `category`, `minPrice`, `maxPrice`, `startDate`, `endDate` |
+| `GET` | `/api/events/:id` | Authenticated | Get single event details |
+| `POST` | `/api/events` | Admin | Create event (enforces unique `eventCode`) |
+| `PUT` | `/api/events/:id` | Admin | Update event details |
+| `DELETE` | `/api/events/:id` | Admin | Delete event |
+| `POST` | `/api/events/:id/add-seats` | Admin | Atomically add seats (`{ seats }`) |
+| `POST` | `/api/events/:id/book` | Authenticated | Atomically book tickets (`{ tickets }`) |
+| `GET` | `/api/bookings/me` | Authenticated | List logged-in user's bookings |
+| `POST` | `/api/bookings/:id/cancel` | Authenticated (Owner) | Cancel upcoming confirmed booking & restore seats |
+
+---
+
+## Screenshots
+
+> Add screenshots of the live UI (Events Dashboard, Ticket Selector Modal, My Bookings, and Admin Panel) after booting the app locally with Docker MongoDB.
+
+---
+
+## My AI Usage
+
+- **AI Tools Used:**
+  - **Antigravity (Gemini)** as a pair-programming partner inside the IDE workspace.
+- **How AI Was Used:**
+  - **Architecture & Scaffolding:** Designed the layered `Routes -> Controllers -> Services -> Repositories` layout with constructor Dependency Injection and adapted reusable error/auth patterns (`ApiError`, `ApiResponse`, `asyncHandler`, Axios interceptor) cleanly to the SpotLock domain.
+  - **Test-Driven Development (Red-Green-Refactor):** Drafted failing unit, validator, React Testing Library, and `Promise.all` concurrency integration tests before writing each phase's implementation, then iterated until unit and frontend test suites passed.
+  - **Concurrency & Domain Edge Cases:** Designed MongoDB replica-set transaction boundaries (`session.withTransaction`), atomic conditional seat reservation (`seatsAvailable >= tickets` & `dateTime > now`), price snapshotting, and idempotent double-cancellation protection.
+  - **Debugging:** Diagnosed Vitest JSX transform configuration (`vite.config.js`), sequential `userEvent.type` test timeout tuning, and Docker Desktop engine connectivity diagnostics.
+- **Reflection on Workflow Impact:**
+  - Using AI accelerated boilerplate creation and edge-case test generation across both backend and frontend while keeping every commit anchored to Red-Green-Refactor milestones.
+  - Running tests and builds locally after every phase ensured generated code was verified rather than assumed correct—catching issues like JSX transform behavior in Vitest and empty query parameter handling in Zod search validation early.
