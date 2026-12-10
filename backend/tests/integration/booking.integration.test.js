@@ -1,0 +1,241 @@
+const request = require('supertest');
+const createApp = require('../../src/app');
+const env = require('../../src/config/env');
+const { connectDatabase, disconnectDatabase } = require('../../src/config/database');
+const { User } = require('../../src/models/User');
+const { Event } = require('../../src/models/Event');
+const { Booking } = require('../../src/models/Booking');
+
+describe('Bookings API & Concurrency (Integration)', () => {
+  let app;
+  let adminToken;
+  let userOneToken;
+  let userTwoToken;
+
+  async function registerAndLogin({ name, email, password, role = 'USER' }) {
+    await request(app).post('/api/auth/register').send({ name, email, password });
+    if (role === 'ADMIN') {
+      await User.updateOne({ email: email.toLowerCase() }, { $set: { role: 'ADMIN' } });
+    }
+    const loginRes = await request(app).post('/api/auth/login').send({ email, password });
+    return loginRes.body.data.token;
+  }
+
+  const futureDate = (daysAhead) =>
+    new Date(Date.now() + daysAhead * 24 * 60 * 60 * 1000).toISOString();
+
+  const pastDate = (daysAgo) =>
+    new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000).toISOString();
+
+  beforeAll(async () => {
+    await connectDatabase(env.mongodbTestUri);
+    app = createApp();
+  });
+
+  beforeEach(async () => {
+    await Booking.deleteMany({});
+    await Event.deleteMany({});
+    await User.deleteMany({});
+
+    adminToken = await registerAndLogin({
+      name: 'Admin User',
+      email: 'admin@spotlock.dev',
+      password: 'Password123!',
+      role: 'ADMIN',
+    });
+    userOneToken = await registerAndLogin({
+      name: 'Alice',
+      email: 'alice@spotlock.dev',
+      password: 'Password123!',
+    });
+    userTwoToken = await registerAndLogin({
+      name: 'Bob',
+      email: 'bob@spotlock.dev',
+      password: 'Password123!',
+    });
+  });
+
+  afterAll(async () => {
+    await Booking.deleteMany({});
+    await Event.deleteMany({});
+    await User.deleteMany({});
+    await disconnectDatabase();
+  });
+
+  it('books tickets, snapshots price against later admin updates, and deducts seats', async () => {
+    const event = await Event.create({
+      eventCode: 'SNAP-01',
+      name: 'Synthwave Live',
+      venue: 'Neon Hall',
+      category: 'concert',
+      dateTime: futureDate(10),
+      ticketPrice: 40,
+      seatsAvailable: 10,
+    });
+
+    const bookRes = await request(app)
+      .post(`/api/events/${event._id}/book`)
+      .set('Authorization', `Bearer ${userOneToken}`)
+      .send({ tickets: 3 });
+
+    expect(bookRes.status).toBe(201);
+    expect(bookRes.body.data.booking.tickets).toBe(3);
+    expect(bookRes.body.data.booking.unitPriceSnapshot).toBe(40);
+    expect(bookRes.body.data.booking.totalPrice).toBe(120);
+    expect(bookRes.body.data.booking.status).toBe('confirmed');
+
+    // Admin raises ticket price later; existing booking receipt must stay $120
+    await request(app)
+      .put(`/api/events/${event._id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ ticketPrice: 100 });
+
+    const myBookingsRes = await request(app)
+      .get('/api/bookings/me')
+      .set('Authorization', `Bearer ${userOneToken}`);
+
+    expect(myBookingsRes.status).toBe(200);
+    expect(myBookingsRes.body.data.bookings).toHaveLength(1);
+    expect(myBookingsRes.body.data.bookings[0].totalPrice).toBe(120);
+
+    const updatedEvent = await Event.findById(event._id);
+    expect(updatedEvent.seatsAvailable).toBe(7);
+  });
+
+  it('rejects invalid ticket counts, overbooking, and past-event bookings without changing seats', async () => {
+    const upcoming = await Event.create({
+      eventCode: 'LIMIT-01',
+      name: 'Small Room Show',
+      venue: 'Studio',
+      category: 'theatre',
+      dateTime: futureDate(5),
+      ticketPrice: 30,
+      seatsAvailable: 2,
+    });
+
+    const past = await Event.create({
+      eventCode: 'OLD-01',
+      name: 'Expired Show',
+      venue: 'Old Venue',
+      category: 'concert',
+      dateTime: pastDate(1),
+      ticketPrice: 30,
+      seatsAvailable: 50,
+    });
+
+    const fractionalRes = await request(app)
+      .post(`/api/events/${upcoming._id}/book`)
+      .set('Authorization', `Bearer ${userOneToken}`)
+      .send({ tickets: 1.5 });
+    expect(fractionalRes.status).toBe(400);
+
+    const zeroRes = await request(app)
+      .post(`/api/events/${upcoming._id}/book`)
+      .set('Authorization', `Bearer ${userOneToken}`)
+      .send({ tickets: 0 });
+    expect(zeroRes.status).toBe(400);
+
+    const overbookRes = await request(app)
+      .post(`/api/events/${upcoming._id}/book`)
+      .set('Authorization', `Bearer ${userOneToken}`)
+      .send({ tickets: 5 });
+    expect(overbookRes.status).toBe(409);
+
+    const pastRes = await request(app)
+      .post(`/api/events/${past._id}/book`)
+      .set('Authorization', `Bearer ${userOneToken}`)
+      .send({ tickets: 1 });
+    expect(pastRes.status).toBe(400);
+
+    expect((await Event.findById(upcoming._id)).seatsAvailable).toBe(2);
+    expect((await Event.findById(past._id)).seatsAvailable).toBe(50);
+  });
+
+  it('enforces ownership, double-cancellation guard, and atomic seat restoration on cancel', async () => {
+    const event = await Event.create({
+      eventCode: 'CANC-01',
+      name: 'Tech Conf',
+      venue: 'Expo Center',
+      category: 'conference',
+      dateTime: futureDate(6),
+      ticketPrice: 100,
+      seatsAvailable: 10,
+    });
+
+    const bookRes = await request(app)
+      .post(`/api/events/${event._id}/book`)
+      .set('Authorization', `Bearer ${userOneToken}`)
+      .send({ tickets: 4 });
+
+    const bookingId = bookRes.body.data.booking.id;
+
+    // Another user cannot cancel Alice's booking
+    const forbiddenRes = await request(app)
+      .post(`/api/bookings/${bookingId}/cancel`)
+      .set('Authorization', `Bearer ${userTwoToken}`);
+    expect(forbiddenRes.status).toBe(403);
+
+    // Alice cancels validly -> seats restored from 6 back to 10
+    const cancelRes = await request(app)
+      .post(`/api/bookings/${bookingId}/cancel`)
+      .set('Authorization', `Bearer ${userOneToken}`);
+    expect(cancelRes.status).toBe(200);
+    expect(cancelRes.body.data.booking.status).toBe('cancelled');
+    expect((await Event.findById(event._id)).seatsAvailable).toBe(10);
+
+    // Second cancel must fail with 409 and NOT restore seats twice
+    const doubleCancelRes = await request(app)
+      .post(`/api/bookings/${bookingId}/cancel`)
+      .set('Authorization', `Bearer ${userOneToken}`);
+    expect(doubleCancelRes.status).toBe(409);
+    expect((await Event.findById(event._id)).seatsAvailable).toBe(10);
+  });
+
+  it('prevents overselling under concurrent Promise.all last-ticket contention', async () => {
+    const event = await Event.create({
+      eventCode: 'RACE-01',
+      name: 'Sold Out Finale',
+      venue: 'Main Stadium',
+      category: 'sports',
+      dateTime: futureDate(8),
+      ticketPrice: 75,
+      seatsAvailable: 2,
+    });
+
+    // 8 concurrent users each trying to book 1 ticket when only 2 seats remain
+    const tokens = [
+      userOneToken,
+      userTwoToken,
+      userOneToken,
+      userTwoToken,
+      userOneToken,
+      userTwoToken,
+      userOneToken,
+      userTwoToken,
+    ];
+
+    const responses = await Promise.all(
+      tokens.map((token) =>
+        request(app)
+          .post(`/api/events/${event._id}/book`)
+          .set('Authorization', `Bearer ${token}`)
+          .send({ tickets: 1 })
+      )
+    );
+
+    const successes = responses.filter((r) => r.status === 201);
+    const conflicts = responses.filter((r) => r.status === 409);
+
+    expect(successes).toHaveLength(2);
+    expect(conflicts).toHaveLength(6);
+
+    const finalEvent = await Event.findById(event._id);
+    expect(finalEvent.seatsAvailable).toBe(0);
+
+    const confirmedBookings = await Booking.find({
+      eventId: event._id,
+      status: 'confirmed',
+    });
+    expect(confirmedBookings).toHaveLength(2);
+  });
+});
