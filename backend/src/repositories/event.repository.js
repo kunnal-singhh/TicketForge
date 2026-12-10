@@ -27,8 +27,8 @@ class EventRepository {
     return toPlainEvent(doc);
   }
 
-  async findById(id) {
-    const doc = await Event.findById(id);
+  async findById(id, session = null) {
+    const doc = await Event.findById(id, null, { session });
     return toPlainEvent(doc);
   }
 
@@ -101,11 +101,24 @@ class EventRepository {
     return toPlainEvent(doc);
   }
 
-  async incrementSeats(id, seats) {
+  async incrementSeats(id, seats, session = null) {
     const doc = await Event.findByIdAndUpdate(
       id,
       { $inc: { seatsAvailable: seats } },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true, session }
+    );
+    return toPlainEvent(doc);
+  }
+
+  async reserveSeatsIfAvailable(id, tickets, now, session = null) {
+    const doc = await Event.findOneAndUpdate(
+      {
+        _id: id,
+        dateTime: { $gt: now },
+        seatsAvailable: { $gte: tickets },
+      },
+      { $inc: { seatsAvailable: -tickets } },
+      { new: true, runValidators: true, session }
     );
     return toPlainEvent(doc);
   }
