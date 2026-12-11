@@ -1,13 +1,13 @@
 services:
   mongodb:
     image: mongo:7
-    container_name: spotlock-mongodb
+    container_name: ticketforge-mongodb
     restart: unless-stopped
     command: ["--replSet", "rs0", "--bind_ip_all"]
     ports:
       - "27017:27017"
     volumes:
-      - spotlock_mongo_data:/data/db
+      - ticketforge_mongo_data:/data/db
     healthcheck:
       test: >
         mongosh --quiet --eval "
@@ -23,4 +23,4 @@ services:
       start_period: 5s
 
 volumes:
-  spotlock_mongo_data:
+  ticketforge_mongo_data:

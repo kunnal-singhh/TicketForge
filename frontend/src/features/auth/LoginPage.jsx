@@ -34,7 +34,7 @@ export default function LoginPage() {
           </div>
           <div>
             <h1 className="text-2xl font-bold text-white">Welcome back</h1>
-            <p className="text-sm text-slate-400">Sign in to SpotLock to book events</p>
+            <p className="text-sm text-slate-400">Sign in to Ticket Forge to book events</p>
           </div>
         </div>
 

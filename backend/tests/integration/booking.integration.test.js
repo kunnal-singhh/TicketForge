@@ -39,18 +39,18 @@ describe('Bookings API & Concurrency (Integration)', () => {
 
     adminToken = await registerAndLogin({
       name: 'Admin User',
-      email: 'admin@spotlock.dev',
+      email: 'admin@ticketforge.dev',
       password: 'Password123!',
       role: 'ADMIN',
     });
     userOneToken = await registerAndLogin({
       name: 'Alice',
-      email: 'alice@spotlock.dev',
+      email: 'alice@ticketforge.dev',
       password: 'Password123!',
     });
     userTwoToken = await registerAndLogin({
       name: 'Bob',
-      email: 'bob@spotlock.dev',
+      email: 'bob@ticketforge.dev',
       password: 'Password123!',
     });
   });

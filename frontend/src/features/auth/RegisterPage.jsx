@@ -35,7 +35,7 @@ export default function RegisterPage() {
           </div>
           <div>
             <h1 className="text-2xl font-bold text-white">Create account</h1>
-            <p className="text-sm text-slate-400">Join SpotLock and lock in your seats</p>
+            <p className="text-sm text-slate-400">Join Ticket Forge and lock in your seats</p>
           </div>
         </div>
 
