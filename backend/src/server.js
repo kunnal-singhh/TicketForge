@@ -9,7 +9,7 @@ async function startServer() {
 
     const app = createApp();
     app.listen(env.port, () => {
-      console.log(`SpotLock API listening on http://localhost:${env.port}`);
+      console.log(`SpotLock API listening on port ${env.port}`);
     });
   } catch (error) {
     console.error('Failed to start SpotLock server:', error);
