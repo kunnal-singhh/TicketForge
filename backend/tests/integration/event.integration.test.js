@@ -30,14 +30,14 @@ describe('Events API (Integration)', () => {
 
     adminToken = await registerAndLogin({
       name: 'Admin User',
-      email: 'admin@spotlock.dev',
+      email: 'admin@ticketforge.dev',
       password: 'Password123!',
       role: 'ADMIN',
     });
 
     userToken = await registerAndLogin({
       name: 'Regular User',
-      email: 'user@spotlock.dev',
+      email: 'user@ticketforge.dev',
       password: 'Password123!',
       role: 'USER',
     });

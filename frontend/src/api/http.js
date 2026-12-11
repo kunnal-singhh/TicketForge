@@ -1,7 +1,7 @@
 import axios from 'axios';
 
-const TOKEN_STORAGE_KEY = 'spotlock_token';
-const USER_STORAGE_KEY = 'spotlock_user';
+const TOKEN_STORAGE_KEY = 'ticketforge_token';
+const USER_STORAGE_KEY = 'ticketforge_user';
 
 export function getStoredToken() {
   return localStorage.getItem(TOKEN_STORAGE_KEY);

@@ -29,11 +29,11 @@ async function seed() {
   const userPasswordHash = await bcrypt.hash('User@123', 10);
 
   const admin = await User.findOneAndUpdate(
-    { email: 'admin@spotlock.dev' },
+    { email: 'admin@ticketforge.dev' },
     {
       $setOnInsert: {
-        name: 'SpotLock Admin',
-        email: 'admin@spotlock.dev',
+        name: 'Ticket Forge Admin',
+        email: 'admin@ticketforge.dev',
         passwordHash: adminPasswordHash,
         role: 'ADMIN',
       },
@@ -42,11 +42,11 @@ async function seed() {
   );
 
   const demoUser = await User.findOneAndUpdate(
-    { email: 'user@spotlock.dev' },
+    { email: 'user@ticketforge.dev' },
     {
       $setOnInsert: {
         name: 'Alex Rivera',
-        email: 'user@spotlock.dev',
+        email: 'user@ticketforge.dev',
         passwordHash: userPasswordHash,
         role: 'USER',
       },

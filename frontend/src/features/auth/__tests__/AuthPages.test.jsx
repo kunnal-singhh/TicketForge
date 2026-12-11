@@ -38,13 +38,13 @@ describe('Auth Pages', () => {
 
     renderWithAuth(<LoginPage />, { login: loginMock });
 
-    await user.type(screen.getByLabelText(/email/i), 'jane@spotlock.dev');
+    await user.type(screen.getByLabelText(/email/i), 'jane@ticketforge.dev');
     await user.type(screen.getByLabelText(/password/i), 'wrongpass');
     await user.click(screen.getByRole('button', { name: /sign in/i }));
 
     await waitFor(() => {
       expect(loginMock).toHaveBeenCalledWith({
-        email: 'jane@spotlock.dev',
+        email: 'jane@ticketforge.dev',
         password: 'wrongpass',
       });
     });
@@ -59,14 +59,14 @@ describe('Auth Pages', () => {
     renderWithAuth(<RegisterPage />, { register: registerMock });
 
     await user.type(screen.getByLabelText(/full name/i), 'Jane Doe');
-    await user.type(screen.getByLabelText(/email/i), 'jane@spotlock.dev');
+    await user.type(screen.getByLabelText(/email/i), 'jane@ticketforge.dev');
     await user.type(screen.getByLabelText(/password/i), 'StrongPass123!');
     await user.click(screen.getByRole('button', { name: /create account/i }));
 
     await waitFor(() => {
       expect(registerMock).toHaveBeenCalledWith({
         name: 'Jane Doe',
-        email: 'jane@spotlock.dev',
+        email: 'jane@ticketforge.dev',
         password: 'StrongPass123!',
       });
     });

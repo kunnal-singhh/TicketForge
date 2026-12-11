@@ -9,10 +9,10 @@ async function startServer() {
 
     const app = createApp();
     app.listen(env.port, () => {
-      console.log(`SpotLock API listening on port ${env.port}`);
+      console.log(`Ticket Forge API listening on port ${env.port}`);
     });
   } catch (error) {
-    console.error('Failed to start SpotLock server:', error);
+    console.error('Failed to start Ticket Forge server:', error);
     process.exit(1);
   }
 }

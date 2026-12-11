@@ -25,7 +25,7 @@ export default function Navbar() {
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-lg shadow-indigo-600/30">
             <Ticket className="h-5 w-5" />
           </div>
-          <span className="text-lg font-bold tracking-tight">SpotLock</span>
+          <span className="text-lg font-bold tracking-tight">Ticket Forge</span>
         </Link>
 
         {isAuthenticated ? (

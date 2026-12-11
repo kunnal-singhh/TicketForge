@@ -1,7 +1,7 @@
 {
-  "name": "spotlock-backend",
+  "name": "ticketforge-backend",
   "version": "1.0.0",
-  "description": "SpotLock Event Ticket Booking System API",
+  "description": "Ticket Forge Event Ticket Booking System API",
   "private": true,
   "main": "src/server.js",
   "scripts": {

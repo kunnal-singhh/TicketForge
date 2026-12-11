@@ -12,7 +12,7 @@ function createApiRouter({
   const router = express.Router();
 
   router.get('/health', (_req, res) => {
-    res.status(200).json({ success: true, message: 'SpotLock API is healthy.' });
+    res.status(200).json({ success: true, message: 'Ticket Forge API is healthy.' });
   });
 
   router.use('/auth', createAuthRouter({ authController, authenticate }));

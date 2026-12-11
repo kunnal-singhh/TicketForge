@@ -1,6 +1,6 @@
-# SpotLock — Event Ticket Booking System
+# Ticket Forge — Event Ticket Booking System
 
-**SpotLock** is a full-stack **MERN (MongoDB, Express, React, Node.js)** Event Ticket Booking System built with strict **Test-Driven Development (Red-Green-Refactor)**, **Clean Layered Architecture**, and **ACID transaction concurrency protection**.
+**Ticket Forge** is a full-stack **MERN (MongoDB, Express, React, Node.js)** Event Ticket Booking System built with strict **Test-Driven Development (Red-Green-Refactor)**, **Clean Layered Architecture**, and **ACID transaction concurrency protection**.
 
 ---
 
@@ -83,8 +83,8 @@ npm run dev        # Starts Express API on http://localhost:5000
 ```
 
 **Seeded Demo Accounts** (when running `npm run seed`):
-- **Admin:** `admin@spotlock.dev` / `Admin@123`
-- **User:** `user@spotlock.dev` / `User@123`
+- **Admin:** `admin@ticketforge.dev` / `Admin@123`
+- **User:** `user@ticketforge.dev` / `User@123`
 
 ### 3. Configure & Start Frontend
 ```powershell
@@ -155,7 +155,7 @@ See [TEST_REPORT.md](TEST_REPORT.md) for the full observed test output and cover
 - **AI Tools Used:**
   - **Antigravity (Gemini)** as a pair-programming partner inside the IDE workspace.
 - **How AI Was Used:**
-  - **Architecture & Scaffolding:** Designed the layered `Routes -> Controllers -> Services -> Repositories` layout with constructor Dependency Injection and adapted reusable error/auth patterns (`ApiError`, `ApiResponse`, `asyncHandler`, Axios interceptor) cleanly to the SpotLock domain.
+  - **Architecture & Scaffolding:** Designed the layered `Routes -> Controllers -> Services -> Repositories` layout with constructor Dependency Injection and adapted reusable error/auth patterns (`ApiError`, `ApiResponse`, `asyncHandler`, Axios interceptor) cleanly to the Ticket Forge domain.
   - **Test-Driven Development (Red-Green-Refactor):** Drafted failing unit, validator, React Testing Library, and `Promise.all` concurrency integration tests before writing each phase's implementation, then iterated until unit and frontend test suites passed.
   - **Concurrency & Domain Edge Cases:** Designed MongoDB replica-set transaction boundaries (`session.withTransaction`), atomic conditional seat reservation (`seatsAvailable >= tickets` & `dateTime > now`), price snapshotting, and idempotent double-cancellation protection.
   - **Debugging:** Diagnosed Vitest JSX transform configuration (`vite.config.js`), sequential `userEvent.type` test timeout tuning, and Docker Desktop engine connectivity diagnostics.
