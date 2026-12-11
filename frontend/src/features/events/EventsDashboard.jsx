@@ -57,7 +57,7 @@ export default function EventsDashboard({
             Upcoming Events
           </h1>
           <p className="text-sm text-slate-400">
-            Browse live concerts, conferences, sports, and theatre shows with instant seat locking.
+            Browse live concerts, conferences, sports, and theatre shows with atomic seat reservations.
           </p>
         </div>
       </div>

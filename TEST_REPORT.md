@@ -7,7 +7,7 @@ Generated from test runs in the workspace on `2026-12-11`.
 ## 1. Backend Full Suite & Coverage (`npm run test:coverage`)
 
 - **Command:** `cd backend && npm run test:coverage` (`jest --coverage --runInBand`)
-- **Database:** MongoDB Atlas Replica Set (`atlas-5dm43c-shard-0`, `ticketforge_test` database)
+- **Database:** MongoDB Atlas Replica Set (`ticketforge_test` database)
 - **Status:** **PASSED** (`9/9` suites, `57/57` tests, `30.205 s`)
 
 ### Passing Suites (Unit + Integration)
