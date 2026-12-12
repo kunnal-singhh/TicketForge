@@ -84,4 +84,26 @@ describe('MyBookingsView', () => {
     await user.click(cancelBtn);
     expect(onCancel).toHaveBeenCalledWith('bkg-active');
   });
+
+  it('opens Digital Ticket Pass modal when clicking View Pass on a confirmed booking', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <MyBookingsView
+        bookings={bookings}
+        loading={false}
+        error={null}
+        cancellingId={null}
+        onCancel={vi.fn()}
+      />
+    );
+
+    const activeCard = screen.getByTestId('booking-card-bkg-active');
+    await user.click(within(activeCard).getByRole('button', { name: /view pass/i }));
+
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText(/ticket forge pass/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/bkg-active/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/LIVE-01/i)).toBeInTheDocument();
+  });
 });

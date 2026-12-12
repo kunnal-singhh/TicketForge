@@ -15,7 +15,7 @@ const sampleEvents = [
     category: 'concert',
     dateTime: futureIso,
     ticketPrice: 55,
-    seatsAvailable: 12,
+    seatsAvailable: 5,
   },
   {
     id: 'evt-sold',
@@ -65,6 +65,7 @@ describe('EventsDashboard', () => {
     const pastCard = screen.getByTestId('event-card-evt-past');
 
     expect(within(openCard).getByRole('button', { name: /book/i })).toBeEnabled();
+    expect(within(openCard).getByText(/only 5 left/i)).toBeInTheDocument();
     expect(within(soldCard).getByRole('button', { name: /sold out/i })).toBeDisabled();
     expect(within(pastCard).getByRole('button', { name: /started/i })).toBeDisabled();
   });
@@ -92,7 +93,7 @@ describe('EventsDashboard', () => {
     await user.type(qtyInput, '2');
     await user.click(within(dialog).getByRole('button', { name: /confirm booking/i }));
 
-    expect(mockOnBook).toHaveBeenCalledWith('evt-open', 2);
+    expect(mockOnBook).toHaveBeenCalledWith('evt-open', 2, expect.any(String));
   });
 
   it('triggers onSearch with filter values', async () => {
