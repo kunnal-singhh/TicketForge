@@ -238,4 +238,42 @@ describe('Bookings API & Concurrency (Integration)', () => {
     });
     expect(confirmedBookings).toHaveLength(2);
   });
+
+  it('deduplicates repeated POST /book requests sharing an Idempotency-Key and blocks deleting events with active bookings', async () => {
+    const event = await Event.create({
+      eventCode: 'IDEMP-01',
+      name: 'Idempotent Gala',
+      venue: 'Symphony Hall',
+      category: 'concert',
+      dateTime: futureDate(9),
+      ticketPrice: 60,
+      seatsAvailable: 10,
+    });
+
+    const first = await request(app)
+      .post(`/api/events/${event._id}/book`)
+      .set('Authorization', `Bearer ${userOneToken}`)
+      .set('Idempotency-Key', 'checkout-key-001')
+      .send({ tickets: 2 });
+
+    expect(first.status).toBe(201);
+    expect(first.body.data.seatsRemaining).toBe(8);
+
+    const replay = await request(app)
+      .post(`/api/events/${event._id}/book`)
+      .set('Authorization', `Bearer ${userOneToken}`)
+      .set('Idempotency-Key', 'checkout-key-001')
+      .send({ tickets: 2 });
+
+    expect(replay.status).toBe(200);
+    expect(replay.body.data.booking.id).toBe(first.body.data.booking.id);
+    expect(replay.body.data.seatsRemaining).toBe(8);
+    expect((await Event.findById(event._id)).seatsAvailable).toBe(8);
+
+    // Admin cannot delete an event that has confirmed bookings
+    const deleteBlocked = await request(app)
+      .delete(`/api/events/${event._id}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(deleteBlocked.status).toBe(409);
+  });
 });

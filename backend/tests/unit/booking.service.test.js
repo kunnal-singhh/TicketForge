@@ -13,6 +13,7 @@ describe('BookingService (Unit)', () => {
       create: jest.fn(),
       findByUserId: jest.fn(),
       findById: jest.fn(),
+      findByIdempotencyKey: jest.fn().mockResolvedValue(null),
       markCancelledIfConfirmed: jest.fn(),
     };
     eventRepository = {
@@ -78,6 +79,57 @@ describe('BookingService (Unit)', () => {
       );
       expect(result.booking.totalPrice).toBe(99);
       expect(result.seatsRemaining).toBe(8);
+    });
+
+    it('returns existing booking without re-deducting seats on Idempotency-Key replay', async () => {
+      const existingBooking = {
+        id: 'bkg-existing',
+        userId: 'user-1',
+        eventId: 'evt-1',
+        tickets: 2,
+        unitPriceSnapshot: 49.5,
+        totalPrice: 99,
+        status: 'confirmed',
+        idempotencyKey: 'req-abc-123',
+      };
+      bookingRepository.findByIdempotencyKey.mockResolvedValue(existingBooking);
+      eventRepository.findById.mockResolvedValue({
+        id: 'evt-1',
+        seatsAvailable: 8,
+      });
+
+      const result = await bookingService.bookEvent({
+        userId: 'user-1',
+        eventId: 'evt-1',
+        tickets: 2,
+        idempotencyKey: 'req-abc-123',
+      });
+
+      expect(eventRepository.reserveSeatsIfAvailable).not.toHaveBeenCalled();
+      expect(bookingRepository.create).not.toHaveBeenCalled();
+      expect(result.idempotentReplay).toBe(true);
+      expect(result.booking.id).toBe('bkg-existing');
+      expect(result.seatsRemaining).toBe(8);
+    });
+
+    it('throws 409 when Idempotency-Key is reused with different booking parameters', async () => {
+      bookingRepository.findByIdempotencyKey.mockResolvedValue({
+        id: 'bkg-existing',
+        userId: 'user-1',
+        eventId: 'evt-1',
+        tickets: 2,
+      });
+
+      await expect(
+        bookingService.bookEvent({
+          userId: 'user-1',
+          eventId: 'evt-1',
+          tickets: 5,
+          idempotencyKey: 'req-abc-123',
+        })
+      ).rejects.toMatchObject({ statusCode: 409 });
+
+      expect(eventRepository.reserveSeatsIfAvailable).not.toHaveBeenCalled();
     });
 
     it('throws 404 when event does not exist', async () => {

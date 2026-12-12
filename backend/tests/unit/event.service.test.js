@@ -2,6 +2,7 @@ const EventService = require('../../src/services/event.service');
 
 describe('EventService (Unit)', () => {
   let eventRepository;
+  let bookingRepository;
   let eventService;
   let fixedNow;
 
@@ -17,8 +18,12 @@ describe('EventService (Unit)', () => {
       deleteById: jest.fn(),
       incrementSeats: jest.fn(),
     };
+    bookingRepository = {
+      countConfirmedByEventId: jest.fn().mockResolvedValue(0),
+    };
     eventService = new EventService({
       eventRepository,
+      bookingRepository,
       now: () => fixedNow,
     });
   });
@@ -208,6 +213,16 @@ describe('EventService (Unit)', () => {
 
       const result = await eventService.deleteEvent('evt-1');
       expect(result.id).toBe('evt-1');
+    });
+
+    it('throws 409 Conflict when deleting an event with confirmed bookings', async () => {
+      bookingRepository.countConfirmedByEventId.mockResolvedValue(2);
+
+      await expect(eventService.deleteEvent('evt-1')).rejects.toMatchObject({
+        statusCode: 409,
+      });
+
+      expect(eventRepository.deleteById).not.toHaveBeenCalled();
     });
   });
 
