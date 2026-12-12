@@ -13,10 +13,36 @@ class BookingService {
     this.now = now;
   }
 
-  async bookEvent({ userId, eventId, tickets }) {
+  async bookEvent({ userId, eventId, tickets, idempotencyKey }) {
     const currentTime = this.now();
+    const normalizedKey =
+      typeof idempotencyKey === 'string' && idempotencyKey.trim()
+        ? idempotencyKey.trim()
+        : undefined;
 
     return this.transactionManager.runInTransaction(async (session) => {
+      if (normalizedKey) {
+        const existing = await this.bookingRepository.findByIdempotencyKey(
+          userId,
+          normalizedKey,
+          session
+        );
+        if (existing) {
+          if (existing.eventId !== eventId || existing.tickets !== tickets) {
+            throw new ApiError(
+              409,
+              'Idempotency-Key was already used with different booking parameters.'
+            );
+          }
+          const event = await this.eventRepository.findById(eventId, session);
+          return {
+            booking: existing,
+            seatsRemaining: event ? event.seatsAvailable : null,
+            idempotentReplay: true,
+          };
+        }
+      }
+
       const updatedEvent = await this.eventRepository.reserveSeatsIfAvailable(
         eventId,
         tickets,
@@ -53,6 +79,7 @@ class BookingService {
           totalPrice,
           bookedAt: currentTime,
           status: 'confirmed',
+          ...(normalizedKey ? { idempotencyKey: normalizedKey } : {}),
         },
         session
       );

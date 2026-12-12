@@ -50,6 +50,11 @@ const bookingSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    idempotencyKey: {
+      type: String,
+      trim: true,
+      default: undefined,
+    },
   },
   {
     timestamps: true,
@@ -57,6 +62,10 @@ const bookingSchema = new mongoose.Schema(
 );
 
 bookingSchema.index({ userId: 1, bookedAt: -1 });
+bookingSchema.index(
+  { userId: 1, idempotencyKey: 1 },
+  { unique: true, sparse: true }
+);
 
 const Booking = mongoose.model('Booking', bookingSchema);
 
