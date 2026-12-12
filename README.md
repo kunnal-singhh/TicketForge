@@ -9,15 +9,18 @@
 1. **Concurrency & Overselling Protection**
    - Uses MongoDB Replica Set transactions (`TransactionManager` via `session.withTransaction`) paired with an atomic conditional update (`Event.findOneAndUpdate` matching `dateTime > now` and `seatsAvailable >= tickets`).
    - Prevents race conditions under concurrent `Promise.all` requests so `seatsAvailable` can never drop below `0`.
-2. **Idempotent Cancellation & Double-Cancel Guard**
-   - Atomically transitions `status: "confirmed"` -> `"cancelled"` (`markCancelledIfConfirmed`) inside a transaction and restores `seatsAvailable` atomically.
-   - Duplicate cancellation requests are rejected with `409 Conflict` without double-restoring seats.
-3. **Price Snapshotting**
+2. **Idempotent Booking & Cancellation Guards**
+   - Supports optional `Idempotency-Key` header on `POST /api/events/:id/book` backed by a sparse unique compound index `{ userId, idempotencyKey }` so retries return the original booking (`200 OK`) without double-deducting seats, and parameter mismatches fail with `409 Conflict`.
+   - Atomically transitions `status: "confirmed"` -> `"cancelled"` (`markCancelledIfConfirmed`) inside a transaction and restores `seatsAvailable` atomically; duplicate cancellations fail with `409 Conflict`.
+3. **Referential Integrity & Read Efficiency**
+   - Prevents `DELETE /api/events/:id` (`409 Conflict`) while active `confirmed` bookings exist, avoiding orphaned receipts.
+   - Uses `.lean()` on read queries and `express-rate-limit` on `/api` routes.
+4. **Price Snapshotting**
    - Persists `unitPriceSnapshot` and `totalPrice = unitPriceSnapshot * tickets` at booking creation so subsequent admin price edits never alter historical booking receipts.
-4. **Clean Architecture & Dependency Injection**
+5. **Clean Architecture & Dependency Injection**
    - Backend follows `Routes -> Controllers -> Services -> Repositories -> MongoDB Models`.
    - Services (`AuthService`, `EventService`, `BookingService`) accept repositories and infrastructure dependencies via constructor injection, enabling fast isolated unit testing alongside real MongoDB integration tests.
-5. **Strict Validation & RBAC**
+6. **Strict Validation & RBAC**
    - Request bodies and query params validated via `Zod` with structured field-level error arrays (`400 Bad Request`).
    - JWT authentication middleware + `requireRole('ADMIN')` RBAC enforcement; public registration always assigns `USER` role.
 
@@ -51,8 +54,8 @@ TicketForge/
 │   │   ├── server.js           # HTTP entry point
 │   │   └── seed.js             # Idempotent demo accounts & sample events
 │   └── tests/
-│       ├── unit/               # Isolated unit tests (6 suites, 38 tests)
-│       └── integration/        # Express + Supertest + MongoDB suites (3 suites)
+│       ├── unit/               # Isolated unit tests (6 suites, 41 tests)
+│       └── integration/        # Express + Supertest + MongoDB suites (3 suites, 20 tests)
 └── frontend/
     └── src/
         ├── api/                # Axios client & interceptors
