@@ -1,4 +1,6 @@
-import { Calendar, MapPin, Ticket, XCircle } from 'lucide-react';
+import { useState } from 'react';
+import { Calendar, MapPin, QrCode, Ticket, XCircle } from 'lucide-react';
+import TicketPassModal from './TicketPassModal';
 
 export default function MyBookingsView({
   bookings,
@@ -7,6 +9,7 @@ export default function MyBookingsView({
   cancellingId,
   onCancel,
 }) {
+  const [selectedPass, setSelectedPass] = useState(null);
   const nowMs = Date.now();
 
   return (
@@ -98,7 +101,7 @@ export default function MyBookingsView({
                   )}
                 </div>
 
-                <div className="flex items-center justify-between gap-6 border-t border-slate-800 pt-3 sm:border-t-0 sm:pt-0">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-3 sm:border-t-0 sm:pt-0">
                   <div className="sm:text-right">
                     <p className="text-xs text-slate-400">
                       {booking.tickets} ticket(s) × $
@@ -108,6 +111,17 @@ export default function MyBookingsView({
                       ${Number(booking.totalPrice).toFixed(2)}
                     </p>
                   </div>
+
+                  {booking.status === 'confirmed' && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPass(booking)}
+                      className="flex items-center gap-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-3.5 py-2 text-sm font-semibold text-indigo-300 transition hover:bg-indigo-500/20"
+                    >
+                      <QrCode className="h-4 w-4" />
+                      View Pass
+                    </button>
+                  )}
 
                   {canCancel && (
                     <button
@@ -125,6 +139,10 @@ export default function MyBookingsView({
             );
           })}
         </div>
+      )}
+
+      {selectedPass && (
+        <TicketPassModal booking={selectedPass} onClose={() => setSelectedPass(null)} />
       )}
     </div>
   );

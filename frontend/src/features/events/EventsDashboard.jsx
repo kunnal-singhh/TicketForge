@@ -40,8 +40,10 @@ export default function EventsDashboard({
     onReset();
   }
 
-  async function handleConfirmBooking(eventId, tickets) {
-    const result = await onBook(eventId, tickets);
+  async function handleConfirmBooking(eventId, tickets, idempotencyKey) {
+    const result = idempotencyKey
+      ? await onBook(eventId, tickets, idempotencyKey)
+      : await onBook(eventId, tickets);
     setSuccessMsg(
       `Confirmed ${tickets} ticket(s) — Total $${Number(result?.booking?.totalPrice || 0).toFixed(2)}`
     );
@@ -236,7 +238,26 @@ export default function EventsDashboard({
                       >
                         {event.seatsAvailable} seats available
                       </span>
+                      {!isPast && event.seatsAvailable > 0 && event.seatsAvailable <= 10 && (
+                        <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-300">
+                          Only {event.seatsAvailable} left!
+                        </span>
+                      )}
                     </p>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                      <div
+                        className={`h-full rounded-full transition-all ${
+                          isSoldOut
+                            ? 'bg-rose-500/60'
+                            : event.seatsAvailable <= 10
+                            ? 'bg-amber-400'
+                            : 'bg-emerald-500'
+                        }`}
+                        style={{
+                          width: `${Math.min(100, Math.max(isSoldOut ? 0 : 8, event.seatsAvailable))}%`,
+                        }}
+                      />
+                    </div>
                   </div>
                 </div>
 

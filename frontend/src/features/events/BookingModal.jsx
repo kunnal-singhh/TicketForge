@@ -1,10 +1,18 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Ticket, X } from 'lucide-react';
+
+function createIdempotencyKey() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  return `tf-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
 
 export default function BookingModal({ event, onClose, onConfirm }) {
   const [tickets, setTickets] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const idempotencyKeyRef = useRef(createIdempotencyKey());
 
   if (!event) return null;
 
@@ -21,9 +29,10 @@ export default function BookingModal({ event, onClose, onConfirm }) {
 
     setSubmitting(true);
     try {
-      await onConfirm(event.id, count);
+      await onConfirm(event.id, count, idempotencyKeyRef.current);
       onClose();
     } catch (err) {
+      idempotencyKeyRef.current = createIdempotencyKey();
       setError(err.message || 'Booking failed.');
     } finally {
       setSubmitting(false);
