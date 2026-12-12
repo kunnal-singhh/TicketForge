@@ -36,8 +36,8 @@ export function useEvents() {
     }
   }, []);
 
-  const handleBook = useCallback(async (eventId, tickets) => {
-    const result = await bookEventTickets(eventId, tickets);
+  const handleBook = useCallback(async (eventId, tickets, idempotencyKey) => {
+    const result = await bookEventTickets(eventId, tickets, idempotencyKey);
     setEvents((prev) =>
       prev.map((evt) =>
         evt.id === eventId

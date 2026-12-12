@@ -16,7 +16,8 @@ export async function searchEvents(filters) {
   return res.data.data.events;
 }
 
-export async function bookEventTickets(eventId, tickets) {
-  const res = await http.post(`/events/${eventId}/book`, { tickets });
+export async function bookEventTickets(eventId, tickets, idempotencyKey) {
+  const headers = idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {};
+  const res = await http.post(`/events/${eventId}/book`, { tickets }, { headers });
   return res.data.data;
 }

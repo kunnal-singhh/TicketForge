@@ -121,6 +121,14 @@ export default function AdminDashboardView({
     }
   }
 
+  const nowMs = Date.now();
+  const totalEvents = events.length;
+  const upcomingCount = events.filter(
+    (evt) => new Date(evt.dateTime).getTime() > nowMs
+  ).length;
+  const soldOutCount = events.filter((evt) => evt.seatsAvailable <= 0).length;
+  const totalSeats = events.reduce((sum, evt) => sum + Number(evt.seatsAvailable || 0), 0);
+
   return (
     <div className="space-y-8">
       <div>
@@ -130,6 +138,45 @@ export default function AdminDashboardView({
         <p className="text-sm text-slate-400">
           Create, update, delete events, and allocate additional seats.
         </p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div
+          data-testid="admin-kpi-total-events"
+          className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4"
+        >
+          <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+            Total Events
+          </p>
+          <p className="mt-1 text-2xl font-extrabold text-white">{totalEvents}</p>
+        </div>
+        <div
+          data-testid="admin-kpi-upcoming"
+          className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4"
+        >
+          <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+            Upcoming
+          </p>
+          <p className="mt-1 text-2xl font-extrabold text-indigo-400">{upcomingCount}</p>
+        </div>
+        <div
+          data-testid="admin-kpi-sold-out"
+          className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4"
+        >
+          <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+            Sold Out
+          </p>
+          <p className="mt-1 text-2xl font-extrabold text-rose-400">{soldOutCount}</p>
+        </div>
+        <div
+          data-testid="admin-kpi-total-seats"
+          className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4"
+        >
+          <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+            Total Seats Left
+          </p>
+          <p className="mt-1 text-2xl font-extrabold text-emerald-400">{totalSeats}</p>
+        </div>
       </div>
 
       <form
