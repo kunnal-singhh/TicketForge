@@ -38,6 +38,9 @@ describe('AdminDashboardView', () => {
       />
     );
 
+    expect(screen.getByTestId('admin-kpi-total-events')).toHaveTextContent('1');
+    expect(screen.getByTestId('admin-kpi-total-seats')).toHaveTextContent('40');
+
     await user.type(screen.getByLabelText(/event code/i), 'ROCK-99');
     await user.type(screen.getByLabelText(/event name/i), 'Festival Live');
     await user.type(screen.getByLabelText(/venue/i), 'Open Grounds');
