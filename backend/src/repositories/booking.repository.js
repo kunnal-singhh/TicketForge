@@ -28,6 +28,7 @@ function toPlainBooking(doc) {
     bookedAt: doc.bookedAt,
     status: doc.status,
     cancelledAt: doc.cancelledAt,
+    ...(doc.idempotencyKey ? { idempotencyKey: doc.idempotencyKey } : {}),
     createdAt: doc.createdAt,
   };
 }
@@ -39,8 +40,17 @@ class BookingRepository {
   }
 
   async findById(id, session = null) {
-    const doc = await Booking.findById(id, null, { session });
+    const doc = await Booking.findById(id, null, { session }).lean();
     return toPlainBooking(doc);
+  }
+
+  async findByIdempotencyKey(userId, idempotencyKey, session = null) {
+    const doc = await Booking.findOne({ userId, idempotencyKey }, null, { session }).lean();
+    return toPlainBooking(doc);
+  }
+
+  async countConfirmedByEventId(eventId) {
+    return Booking.countDocuments({ eventId, status: 'confirmed' });
   }
 
   async findByUserId(userId) {
@@ -49,7 +59,8 @@ class BookingRepository {
         'eventId',
         'eventCode name venue category dateTime ticketPrice seatsAvailable'
       )
-      .sort({ bookedAt: -1 });
+      .sort({ bookedAt: -1 })
+      .lean();
     return docs.map(toPlainBooking);
   }
 

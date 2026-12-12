@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
+const { rateLimit } = require('express-rate-limit');
 
 const env = require('./config/env');
 const UserRepository = require('./repositories/user.repository');
@@ -26,6 +27,15 @@ function createApp(overrides = {}) {
   app.use(cors({ origin: env.corsOrigin, credentials: true }));
   app.use(express.json());
 
+  const apiLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 300,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: () => env.nodeEnv === 'test',
+  });
+  app.use('/api', apiLimiter);
+
   // Composition root with Dependency Injection
   const userRepository = overrides.userRepository || new UserRepository();
   const eventRepository = overrides.eventRepository || new EventRepository();
@@ -41,7 +51,7 @@ function createApp(overrides = {}) {
     new AuthService({ userRepository, passwordService, tokenService });
   const eventService =
     overrides.eventService ||
-    new EventService({ eventRepository });
+    new EventService({ eventRepository, bookingRepository });
   const bookingService =
     overrides.bookingService ||
     new BookingService({ bookingRepository, eventRepository, transactionManager });

@@ -23,12 +23,12 @@ function toPlainEvent(doc) {
 
 class EventRepository {
   async findByCode(eventCode) {
-    const doc = await Event.findOne({ eventCode: eventCode.trim().toUpperCase() });
+    const doc = await Event.findOne({ eventCode: eventCode.trim().toUpperCase() }).lean();
     return toPlainEvent(doc);
   }
 
   async findById(id, session = null) {
-    const doc = await Event.findById(id, null, { session });
+    const doc = await Event.findById(id, null, { session }).lean();
     return toPlainEvent(doc);
   }
 
@@ -38,7 +38,9 @@ class EventRepository {
   }
 
   async findUpcoming(now) {
-    const docs = await Event.find({ dateTime: { $gt: now } }).sort({ dateTime: 1 });
+    const docs = await Event.find({ dateTime: { $gt: now } })
+      .sort({ dateTime: 1 })
+      .lean();
     return docs.map(toPlainEvent);
   }
 
@@ -83,7 +85,7 @@ class EventRepository {
       }
     }
 
-    const docs = await Event.find(filter).sort({ dateTime: 1 });
+    const docs = await Event.find(filter).sort({ dateTime: 1 }).lean();
     return docs.map(toPlainEvent);
   }
 

@@ -1,8 +1,9 @@
 const ApiError = require('../utils/ApiError');
 
 class EventService {
-  constructor({ eventRepository, now = () => new Date() }) {
+  constructor({ eventRepository, bookingRepository = null, now = () => new Date() }) {
     this.eventRepository = eventRepository;
+    this.bookingRepository = bookingRepository;
     this.now = now;
   }
 
@@ -89,6 +90,15 @@ class EventService {
   }
 
   async deleteEvent(id) {
+    if (this.bookingRepository) {
+      const confirmedCount = await this.bookingRepository.countConfirmedByEventId(id);
+      if (confirmedCount > 0) {
+        throw new ApiError(
+          409,
+          'Cannot delete an event that has active confirmed bookings.'
+        );
+      }
+    }
     const deleted = await this.eventRepository.deleteById(id);
     if (!deleted) {
       throw new ApiError(404, 'Event not found.');

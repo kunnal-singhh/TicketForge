@@ -4,14 +4,20 @@ const asyncHandler = require('../utils/asyncHandler');
 function createBookingController(bookingService) {
   return {
     bookEvent: asyncHandler(async (req, res) => {
+      const idempotencyKey = req.get('Idempotency-Key');
       const result = await bookingService.bookEvent({
         userId: req.user.id,
         eventId: req.params.id,
         tickets: req.body.tickets,
+        idempotencyKey,
       });
+      const statusCode = result.idempotentReplay ? 200 : 201;
+      const message = result.idempotentReplay
+        ? 'Existing booking returned for Idempotency-Key.'
+        : 'Tickets booked successfully.';
       return res
-        .status(201)
-        .json(new ApiResponse(201, result, 'Tickets booked successfully.'));
+        .status(statusCode)
+        .json(new ApiResponse(statusCode, result, message));
     }),
 
     getMyBookings: asyncHandler(async (req, res) => {
