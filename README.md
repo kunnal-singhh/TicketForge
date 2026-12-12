@@ -149,7 +149,17 @@ See [TEST_REPORT.md](TEST_REPORT.md) for the full observed test output and cover
 
 ## Screenshots
 
-> Add screenshots of the live UI (Events Dashboard, Ticket Selector Modal, My Bookings, and Admin Panel) after booting the app locally with Docker MongoDB.
+### Upcoming Events Dashboard
+![Events Dashboard](docs/screenshots/events-dashboard.png)
+
+### Ticket Selector & Live Total Modal
+![Booking Modal](docs/screenshots/booking-modal.png)
+
+### My Bookings — Digital Ticket Pass Modal
+![Digital Ticket Pass Modal](docs/screenshots/ticket-pass-modal.png)
+
+### Admin Event Management & KPI Strip
+![Admin Panel](docs/screenshots/admin-panel.png)
 
 ---
 
