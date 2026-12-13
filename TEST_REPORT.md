@@ -1,6 +1,6 @@
 # Ticket Forge Test Report
 
-Generated from verified workspace test runs on `2026-12-12`.
+Generated from verified workspace test runs on `2026-12-13`.
 
 ---
 
@@ -8,7 +8,7 @@ Generated from verified workspace test runs on `2026-12-12`.
 
 - **Command:** `cd backend && npm run test:coverage` (`jest --coverage --runInBand`)
 - **Database:** MongoDB Atlas Replica Set (`ticketforge_test` database)
-- **Status:** **PASSED** (`9/9` suites, `65/65` tests, `23.812 s`)
+- **Status:** **PASSED** (`10/10` suites, `68/68` tests, `36.293 s` — `6` unit suites / `44` unit tests, `4` integration suites / `24` integration tests)
 
 ### Passing Suites (Unit + Integration)
 - `tests/unit/auth.service.test.js`
@@ -20,29 +20,30 @@ Generated from verified workspace test runs on `2026-12-12`.
 - `tests/integration/auth.integration.test.js` — Registration, duplicate email `409`, Zod validation `400`, privilege-escalation prevention, login, and `/api/auth/me`
 - `tests/integration/event.integration.test.js` — Admin RBAC, unique `eventCode` enforcement, upcoming list, multi-filter search, update, delete, and atomic `add-seats`
 - `tests/integration/booking.integration.test.js` — Booking price snapshotting, invalid/overbook/past-event rejections, ownership & double-cancellation guard, `Idempotency-Key` replay deduplication, delete-event `409` referential-integrity guard, safe `GET /api/bookings/me` after deleted cancelled-event, malformed JSON `400` handling, and concurrent `Promise.all` last-ticket contention test (`2` succeeded, `6` rejected with `409`, `seatsAvailable` remained `0`)
+- `tests/integration/tenant.integration.test.js` — Multi-tenant workspace registration (`default` and `nova-events`), tenant-scoped duplicate `eventCode` allowance across workspaces, cross-tenant event/booking read & mutate `404` isolation, and `x-tenant-id` / `x-tenant-slug` spoofing `403` guard
 
 ### Coverage Summary
 
 | Layer / Scope | % Stmts | % Branch | % Funcs | % Lines |
 | --- | ---: | ---: | ---: | ---: |
-| **All files** | **92.75** | **73.57** | **91.83** | **93.81** |
+| **All files** | **93.30** | **74.74** | **92.52** | **94.45** |
 | `src/app.js` | 100.00 | 100.00 | 100.00 | 100.00 |
-| `src/config` | 84.21 | 50.00 | 80.00 | 84.21 |
-| `src/controllers` | 95.00 | 100.00 | 93.75 | 95.00 |
-| `src/middlewares` | 73.07 | 45.23 | 80.00 | 74.00 |
-| `src/models` | 100.00 | 100.00 | 100.00 | 100.00 |
-| `src/repositories` | 96.34 | 72.72 | 100.00 | 98.68 |
+| `src/config` | 85.00 | 50.00 | 80.00 | 85.00 |
+| `src/controllers` | 97.50 | 100.00 | 100.00 | 97.50 |
+| `src/middlewares` | 75.80 | 53.33 | 80.00 | 76.66 |
+| `src/models` | 100.00 | 55.55 | 100.00 | 100.00 |
+| `src/repositories` | 94.11 | 61.53 | 96.42 | 96.84 |
 | `src/routes` | 97.77 | 100.00 | 80.00 | 97.77 |
-| `src/services` | 92.80 | 86.00 | 96.00 | 94.81 |
+| `src/services` | 94.55 | 89.59 | 96.15 | 96.50 |
 | `src/utils` | 100.00 | 50.00 | 100.00 | 100.00 |
-| `src/validators` | 91.66 | 50.00 | 71.42 | 91.30 |
+| `src/validators` | 93.75 | 72.22 | 80.00 | 93.54 |
 
 ---
 
 ## 2. Frontend Component Tests (`vitest run`)
 
 - **Command:** `cd frontend && npm run lint && npm test`
-- **Status:** **PASSED** (`eslint .` 0 errors; `4/4` files, `8/8` tests, `6.96 s`)
+- **Status:** **PASSED** (`eslint .` 0 errors; `4/4` files, `8/8` tests, `12.36 s`)
 
 | Test File | Tests | Result |
 | --- | ---: | --- |
@@ -56,4 +57,4 @@ Generated from verified workspace test runs on `2026-12-12`.
 ## 3. Frontend Production Build (`vite build`)
 
 - **Command:** `cd frontend && npm run build`
-- **Status:** **PASSED** (`719 ms`, `1675` modules transformed; outputs `dist/index.html`, CSS `56.32 kB`, JS `381.25 kB`)
+- **Status:** **PASSED** (`1.67 s`, `1675` modules transformed; outputs `dist/index.html` `0.58 kB`, CSS `56.36 kB`, JS `382.63 kB`)

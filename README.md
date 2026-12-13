@@ -23,6 +23,10 @@
 6. **Strict Validation & RBAC**
    - Request bodies and query params validated via `Zod` with structured field-level error arrays (`400 Bad Request`).
    - JWT authentication middleware + `requireRole('ADMIN')` RBAC enforcement; public registration always assigns `USER` role.
+7. **Multi-Tenant Workspace Isolation**
+   - `Tenant` workspace model (`slug`, `isActive`) with compound tenant-scoped unique & search indexes (`{ tenantId, eventCode }`, `{ tenantId, userId, bookedAt }`).
+   - JWT tokens bind `tenantId` & `tenantSlug`; `authMiddleware` enforces `req.tenantId` across all services and rejects `x-tenant-id` / `x-tenant-slug` header spoofing with `403 Forbidden`.
+   - Separate tenants stay strictly isolated for reads, bookings, cancellations, and admin mutations while defaulting public registrations without `tenantSlug` to the `default` workspace.
 
 ---
 
@@ -43,7 +47,7 @@ TicketForge/
 ├── backend/
 │   ├── src/
 │   │   ├── config/             # Environment & MongoDB connection
-│   │   ├── models/             # User, Event, Booking Mongoose schemas & indexes
+│   │   ├── models/             # Tenant, User, Event, Booking Mongoose schemas & indexes
 │   │   ├── repositories/       # Data access & TransactionManager
 │   │   ├── services/           # Domain logic (Auth, Event, Booking, Password, Token)
 │   │   ├── validators/         # Zod request & query schemas
@@ -54,8 +58,8 @@ TicketForge/
 │   │   ├── server.js           # HTTP entry point
 │   │   └── seed.js             # Idempotent demo accounts & sample events
 │   └── tests/
-│       ├── unit/               # Isolated unit tests (6 suites, 43 tests)
-│       └── integration/        # Express + Supertest + MongoDB suites (3 suites, 22 tests)
+│       ├── unit/               # Isolated unit tests (6 suites, 44 tests)
+│       └── integration/        # Express + Supertest + MongoDB suites (4 suites, 24 tests)
 └── frontend/
     └── src/
         ├── api/                # Axios client & interceptors
@@ -86,8 +90,12 @@ npm run dev        # Starts Express API on http://localhost:5000
 ```
 
 **Seeded Demo Accounts** (when running `npm run seed`):
-- **Admin:** `admin@ticketforge.dev` / `Admin@123`
-- **User:** `user@ticketforge.dev` / `User@123`
+- **Tenant `default` (Ticket Forge Live):**
+  - **Admin:** `admin@ticketforge.dev` / `Admin@123`
+  - **User:** `user@ticketforge.dev` / `User@123`
+- **Tenant `nova-events` (Nova Events):**
+  - **Admin:** `admin@nova.dev` / `Admin@123`
+  - **User:** `user@nova.dev` / `User@123`
 
 ### 3. Configure & Start Frontend
 ```powershell
@@ -128,10 +136,12 @@ See [TEST_REPORT.md](TEST_REPORT.md) for the full observed test output and cover
 
 ## API Reference
 
+All authenticated event and booking routes are strictly scoped to the caller's JWT `tenantId`.
+
 | Method | Endpoint | Access | Description |
 | --- | --- | --- | --- |
 | `GET` | `/api/health` | Public | Health check |
-| `POST` | `/api/auth/register` | Public | Register a `USER` account |
+| `POST` | `/api/auth/register` | Public | Register a `USER` account (optional `tenantSlug`, defaults to `default`) |
 | `POST` | `/api/auth/login` | Public | Authenticate and receive JWT |
 | `GET` | `/api/auth/me` | Authenticated | Get logged-in user profile |
 | `GET` | `/api/events` | Authenticated | List upcoming events sorted by `dateTime` |

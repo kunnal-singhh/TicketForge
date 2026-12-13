@@ -326,3 +326,29 @@ continue
 ~~~~text
 check why it's not working both frontend and backend
 ~~~~
+
+### Prompt 41 (`2026-12-13T20:06:20+05:30`)
+
+~~~~text
+continue
+~~~~
+
+### Prompt 42 (`2026-12-13T20:11:51+05:30`)
+
+~~~~text
+continue
+~~~~
+
+## Phase 8 — Multi-Tenant Isolation & Workspace Upgrade
+
+### Prompt 43 (`2026-12-13T20:15:39+05:30`)
+
+~~~~text
+is it a multi tenant app or any can can see others details of bookings
+~~~~
+
+### Prompt 44 (`2026-12-13T20:16:27+05:30`)
+
+~~~~text
+make it multi tenant use the code of auth if needed from my existing repo i have built before
+~~~~
