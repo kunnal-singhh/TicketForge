@@ -190,7 +190,7 @@ go ahead
 done with option 1
 ~~~~
 
-## Git History Attribution, Endpoint Audit, Bug Fixes & Dribbble UI / Lint Fixes
+## Git History Attribution, Endpoint Audit, Bug Fixes & Final Runtime Polish
 
 ### Prompt 22 (`2026-12-12T16:15:18+05:30`)
 
@@ -319,4 +319,10 @@ continue
 
 ~~~~text
 continue
+~~~~
+
+### Prompt 40 (`2026-12-13T20:02:23+05:30`)
+
+~~~~text
+check why it's not working both frontend and backend
 ~~~~
