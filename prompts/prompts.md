@@ -358,3 +358,9 @@ make it multi tenant use the code of auth if needed from my existing repo i have
 ~~~~text
 do all the prompts updated inthe file and make sure every requirement is being fullfilled which is on the document
 ~~~~
+
+### Prompt 46 (`2026-12-13T20:37:32+05:30`)
+
+~~~~text
+uodate the read me what i have implemented in this app as per the instruction given in the pdf you are having
+~~~~

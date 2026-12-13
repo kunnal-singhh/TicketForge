@@ -30,6 +30,31 @@
 
 ---
 
+## Implemented Features (Assessment Specification)
+
+All functional, business-rule, frontend, and engineering deliverables specified for the Event Ticket Booking System kata are implemented and tested:
+
+### Backend API & Domain Rules
+- **Authentication & Authorization:** `POST /api/auth/register`, `POST /api/auth/login`, and `GET /api/auth/me` using `bcryptjs` password hashing and JWT bearer tokens with `USER` / `ADMIN` RBAC.
+- **Event Management (Admin RBAC):** Full CRUD (`POST /api/events`, `PUT /api/events/:id`, `DELETE /api/events/:id`) and atomic seat top-up (`POST /api/events/:id/add-seats`), supporting `eventCode`, `name`, `venue`, `category` (`concert`, `conference`, `sports`, `theatre`, `other`), `dateTime`, `ticketPrice`, and `seatsAvailable`.
+- **Upcoming Events & Multi-Filter Search:** `GET /api/events` returns upcoming events sorted chronologically; `GET /api/events/search` filters by `name`, `venue`, `category`, `dateTime` range (`startDate`/`endDate`), and `ticketPrice` range (`minPrice`/`maxPrice`).
+- **Unique `eventCode` Enforcement:** Rejects duplicate event codes with `409 Conflict` on both event creation (`POST`) and updates (`PUT`) within each tenant workspace.
+- **Strict Booking Validation & Past-Event Protection:** Requires a whole integer ticket count $\ge 1$ and $\le$ `seatsAvailable`, rejects bookings for events whose `dateTime` has already passed, and records `userId`, `eventId`, `tickets`, `unitPriceSnapshot`, `totalPrice`, `bookedAt`, and `status` (`confirmed` / `cancelled`).
+- **Owner-Scoped Cancellation Guard:** `POST /api/bookings/:id/cancel` verifies booking ownership (`userId`) and upcoming start time, prevents double cancellation (`409 Conflict`), and atomically restores `seatsAvailable` inside the transaction.
+
+### Frontend SPA (React + Tailwind CSS)
+- **Auth Pages:** Registration (with optional workspace `tenantSlug`) and login flows with centralized API error handling.
+- **Upcoming Events Dashboard:** Event cards displaying venue, schedule, live seat urgency badges, category filter chips, and multi-filter search controls.
+- **Booking Selector Modal:** Interactive ticket quantity selector calculating live snapshotted totals with `Idempotency-Key` protection; `"Book Tickets"` button automatically disables when an event is **Sold Out** (`0` seats) or **Event Started** (past `dateTime`).
+- **My Bookings Wallet:** Displays confirmed/cancelled booking receipts with booked timestamp, snapshotted pricing, a Digital Ticket Pass QR modal (`View Pass`), and an active `"Cancel Booking"` action available only for upcoming confirmed bookings.
+- **Admin Management Console:** KPI overview cards plus forms/controls to **create**, **edit/update**, **delete** events, and **add seats** per event.
+
+### Process, Testing & Deliverables
+- **Red-Green-Refactor History:** Failing unit, validation, React Testing Library, and `Promise.all` concurrent booking tests committed prior to implementation across milestones.
+- **AI Transparency & Prompts Archive:** Commit history includes `Co-authored-by: Antigravity <Antigravity@users.noreply.github.com>` trailers, [prompts/](prompts/) preserves all verbatim prompts (`prompts.md`) and sanitized raw session export (`session-transcript.jsonl`), and [TEST_REPORT.md](TEST_REPORT.md) records verified coverage metrics.
+
+---
+
 ## Tech Stack
 
 - **Backend:** Node.js, Express, JavaScript (CommonJS), Mongoose, MongoDB 7 (Replica Set `rs0`), Zod, bcryptjs, jsonwebtoken, Helmet, CORS
@@ -44,6 +69,8 @@
 TicketForge/
 ├── docker-compose.yml          # MongoDB 7 single-node replica set (rs0)
 ├── TEST_REPORT.md              # Latest observed unit, frontend & build results
+├── docs/screenshots/           # Application UI screenshots
+├── prompts/                    # Raw sanitized AI session log (session-transcript.jsonl) & verbatim prompts.md
 ├── backend/
 │   ├── src/
 │   │   ├── config/             # Environment & MongoDB connection
@@ -179,9 +206,9 @@ All authenticated event and booking routes are strictly scoped to the caller's J
   - **Antigravity (Gemini)** as a pair-programming partner inside the IDE workspace.
 - **How AI Was Used:**
   - **Architecture & Scaffolding:** Designed the layered `Routes -> Controllers -> Services -> Repositories` layout with constructor Dependency Injection and adapted reusable error/auth patterns (`ApiError`, `ApiResponse`, `asyncHandler`, Axios interceptor) cleanly to the Ticket Forge domain.
-  - **Test-Driven Development (Red-Green-Refactor):** Drafted failing unit, validator, React Testing Library, and `Promise.all` concurrency integration tests before writing each phase's implementation, then iterated until unit and frontend test suites passed.
-  - **Concurrency & Domain Edge Cases:** Designed MongoDB replica-set transaction boundaries (`session.withTransaction`), atomic conditional seat reservation (`seatsAvailable >= tickets` & `dateTime > now`), price snapshotting, and idempotent double-cancellation protection.
-  - **Debugging:** Diagnosed Vitest JSX transform configuration (`vite.config.js`), sequential `userEvent.type` test timeout tuning, and Docker Desktop engine connectivity diagnostics.
+  - **Test-Driven Development (Red-Green-Refactor):** Drafted failing unit, validator, React Testing Library, multi-tenant isolation, and `Promise.all` concurrency integration tests before writing each phase's implementation, then iterated until all backend and frontend suites passed.
+  - **Concurrency, Integrity & Multi-Tenancy:** Designed MongoDB replica-set transaction boundaries (`session.withTransaction`), atomic conditional seat reservation (`seatsAvailable >= tickets` & `dateTime > now`), price snapshotting, `Idempotency-Key` deduplication, event-deletion `409` referential integrity checks, and strict `tenantId` scoping with JWT binding and `x-tenant` header spoofing guards.
+  - **UI/UX & Bug Auditing:** Guided the ticket-stub dark UI theme, digital ticket pass modal, and Admin KPI strip, and identified/fixed edge cases including nullable populated cancelled events, malformed JSON `400` handling, inclusive `endDate` day-boundary search, `Infinity` price rejection, and ESLint hook purity rules.
 - **Reflection on Workflow Impact:**
-  - Using AI accelerated boilerplate creation and edge-case test generation across both backend and frontend while keeping every commit anchored to Red-Green-Refactor milestones.
-  - Running tests and builds locally after every phase ensured generated code was verified rather than assumed correct—catching issues like JSX transform behavior in Vitest and empty query parameter handling in Zod search validation early.
+  - Using AI accelerated boilerplate creation, architectural refactoring (such as adding multi-tenant isolation without breaking existing Kata contracts), and edge-case test coverage while keeping every milestone anchored to Red-Green-Refactor discipline.
+  - Running live tests, ESLint, Vite builds, seed scripts, and endpoint checks after every change ensured generated code was strictly verified against MongoDB Atlas and assessment requirements rather than assumed correct.
