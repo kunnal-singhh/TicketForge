@@ -7,7 +7,7 @@ This directory contains the AI conversation history for the **Ticket Forge** TDD
 
 ---
 
-## Phase 0 — Repository Initialization & .gitignore   
+## Phase 0 — Repository Initialization & .gitignore
 
 ### Prompt 1 (`2026-12-11T01:23:22+05:30`)
 
@@ -190,7 +190,7 @@ go ahead
 done with option 1
 ~~~~
 
-## Git History Attribution & Prompts Archive
+## Git History Attribution, Endpoint Audit & Bug Fixes
 
 ### Prompt 22 (`2026-12-12T16:15:18+05:30`)
 
@@ -232,4 +232,49 @@ no commit has all done by me ai just assisted me to write code that was taking t
 
 ~~~~text
 what ever the prompt i have given like that is mentioned in the pdf make sure to put that all prompts at one place in prompts folder and and make sure what ever the prompt i gaive structure it like a developer and then put in the folder of TicketForge
+~~~~
+
+### Prompt 29 (`2026-12-13T18:03:45+05:30`)
+
+~~~~text
+check all the end points and their working and tell me where it's making no nense.. though i have used testing libraraies but you do it manually and identify for any problems..
+~~~~
+
+### Prompt 30 (`2026-12-13T18:06:53+05:30`)
+
+~~~~text
+fix it and uodate me what you have changed so that i'm aware of the changes you made and that do not affect the other folder and files
+~~~~
+
+### Prompt 31 (`2026-12-13T18:21:20+05:30`)
+
+~~~~text
+what is this   cheak this  and tell me weather log is maintained or not for every commit      4. AI Usage Policy (Important)
+We believe AI is a critical tool in the modern software development lifecycle. You are encouraged and
+expected to use AI tools. However, you must be transparent about it.
+• AI Co-authorship: For every commit where you used an AI tool (for generating boilerplate, writing
+tests, debugging, etc.), you must add the AI as a co-author.
+
+How to add a co-author: At the end of your commit message, add two empty lines, followed by the co-
+author trailer.
+
+git commit -m "feat: Implement user registration endpoint
+Used an AI assistant to generate the initial boilerplate for the
+controller and service, then manually added validation logic.
+
+Co-authored-by: AI Tool Name <AI@users.noreply.github.com>"
+• README Documentation: Your README.md file must include a detailed section titled "My AI
+Usage". In this section, you must describe:
+• Which AI tools you used (e.g., GitHub Copilot, ChatGPT, Gemini, etc.).
+• How you used them (e.g., "I used Gemini to brainstorm API endpoint structures," or "I asked
+Copilot to generate unit tests for my service layer").
+• Your reflection on how AI impacted your workflow.
+• Interview Discussion: Be prepared to discuss your AI usage in detail during the interview. We are
+interested in how you leverage these tools effectively and responsibly.
+~~~~
+
+### Prompt 32 (`2026-12-13T18:23:52+05:30`)
+
+~~~~text
+add co-author to all AI commits
 ~~~~
