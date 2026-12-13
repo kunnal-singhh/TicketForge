@@ -7,7 +7,7 @@ This directory contains the AI conversation history for the **Ticket Forge** TDD
 
 ---
 
-## Phase 0 — Repository Initialization & .gitignore
+## Phase 0 — Repository Initialization & .gitignore   
 
 ### Prompt 1 (`2026-12-11T01:23:22+05:30`)
 
