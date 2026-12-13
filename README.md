@@ -186,16 +186,16 @@ All authenticated event and booking routes are strictly scoped to the caller's J
 
 ## Screenshots
 
-### Upcoming Events Dashboard
+### Upcoming Events Dashboard (Multi-Tenant Workspace & Ticket-Stub Cards)
 ![Events Dashboard](docs/screenshots/events-dashboard.png)
 
-### Ticket Selector & Live Total Modal
+### Ticket Selector & Live Total Modal (Idempotent Checkout)
 ![Booking Modal](docs/screenshots/booking-modal.png)
 
 ### My Bookings — Digital Ticket Pass Modal
 ![Digital Ticket Pass Modal](docs/screenshots/ticket-pass-modal.png)
 
-### Admin Event Management & KPI Strip
+### Admin Event Management & KPI Console
 ![Admin Panel](docs/screenshots/admin-panel.png)
 
 ---
