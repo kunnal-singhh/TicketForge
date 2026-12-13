@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const createApp = require('../../src/app');
 const env = require('../../src/config/env');
 const { connectDatabase, disconnectDatabase } = require('../../src/config/database');
+const { Tenant } = require('../../src/models/Tenant');
 const { User } = require('../../src/models/User');
 
 describe('Auth API (Integration)', () => {
@@ -15,10 +16,12 @@ describe('Auth API (Integration)', () => {
 
   beforeEach(async () => {
     await User.deleteMany({});
+    await Tenant.deleteMany({});
   });
 
   afterAll(async () => {
     await User.deleteMany({});
+    await Tenant.deleteMany({});
     await disconnectDatabase();
   });
 

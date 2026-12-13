@@ -61,6 +61,7 @@ describe('Auth Pages', () => {
     await user.type(screen.getByLabelText(/full name/i), 'Jane Doe');
     await user.type(screen.getByLabelText(/email/i), 'jane@ticketforge.dev');
     await user.type(screen.getByLabelText(/password/i), 'StrongPass123!');
+    await user.type(screen.getByLabelText(/workspace slug/i), 'nova-events');
     await user.click(screen.getByRole('button', { name: /create account/i }));
 
     await waitFor(() => {
@@ -68,6 +69,7 @@ describe('Auth Pages', () => {
         name: 'Jane Doe',
         email: 'jane@ticketforge.dev',
         password: 'StrongPass123!',
+        tenantSlug: 'nova-events',
       });
     });
   });

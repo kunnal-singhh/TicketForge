@@ -69,6 +69,29 @@ describe('Auth & RBAC Middleware (Unit)', () => {
     expect(next).toHaveBeenCalledWith();
   });
 
+  it('rejects cross-tenant x-tenant-slug spoofing with 403', async () => {
+    const req = {
+      headers: {
+        authorization: 'Bearer valid.token',
+        'x-tenant-slug': 'other-org',
+      },
+    };
+    tokenService.verify.mockReturnValue({ sub: 'user-1' });
+    userRepository.findById.mockResolvedValue({
+      id: 'user-1',
+      name: 'Alice',
+      email: 'alice@example.com',
+      role: 'USER',
+      tenantId: 'tenant-1',
+      tenantSlug: 'acme',
+    });
+
+    await authenticate(req, res, next);
+
+    const err = next.mock.calls[0][0];
+    expect(err.statusCode).toBe(403);
+  });
+
   it('requireRole rejects unauthorized role with 403', () => {
     const middleware = requireRole('ADMIN');
     const req = { user: { id: 'user-1', role: 'USER' } };

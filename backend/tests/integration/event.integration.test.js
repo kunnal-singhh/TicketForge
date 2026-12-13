@@ -2,6 +2,7 @@ const request = require('supertest');
 const createApp = require('../../src/app');
 const env = require('../../src/config/env');
 const { connectDatabase, disconnectDatabase } = require('../../src/config/database');
+const { Tenant } = require('../../src/models/Tenant');
 const { User } = require('../../src/models/User');
 const { Event } = require('../../src/models/Event');
 
@@ -9,6 +10,7 @@ describe('Events API (Integration)', () => {
   let app;
   let adminToken;
   let userToken;
+  let tenantId;
 
   async function registerAndLogin({ name, email, password, role = 'USER' }) {
     await request(app).post('/api/auth/register').send({ name, email, password });
@@ -16,36 +18,43 @@ describe('Events API (Integration)', () => {
       await User.updateOne({ email: email.toLowerCase() }, { $set: { role: 'ADMIN' } });
     }
     const loginRes = await request(app).post('/api/auth/login').send({ email, password });
-    return loginRes.body.data.token;
+    return loginRes.body.data;
   }
 
   beforeAll(async () => {
     await connectDatabase(env.mongodbTestUri);
+    await Event.syncIndexes();
     app = createApp();
   });
 
   beforeEach(async () => {
-    await User.deleteMany({});
     await Event.deleteMany({});
+    await User.deleteMany({});
+    await Tenant.deleteMany({});
 
-    adminToken = await registerAndLogin({
+    const adminData = await registerAndLogin({
       name: 'Admin User',
       email: 'admin@ticketforge.dev',
       password: 'Password123!',
       role: 'ADMIN',
     });
+    adminToken = adminData.token;
+    tenantId = adminData.user.tenantId;
 
-    userToken = await registerAndLogin({
-      name: 'Regular User',
-      email: 'user@ticketforge.dev',
-      password: 'Password123!',
-      role: 'USER',
-    });
+    userToken = (
+      await registerAndLogin({
+        name: 'Regular User',
+        email: 'user@ticketforge.dev',
+        password: 'Password123!',
+        role: 'USER',
+      })
+    ).token;
   });
 
   afterAll(async () => {
-    await User.deleteMany({});
     await Event.deleteMany({});
+    await User.deleteMany({});
+    await Tenant.deleteMany({});
     await disconnectDatabase();
   });
 
@@ -105,6 +114,7 @@ describe('Events API (Integration)', () => {
     beforeEach(async () => {
       await Event.create([
         {
+          tenantId,
           eventCode: 'PAST-01',
           name: 'Past Concert',
           venue: 'Old Hall',
@@ -114,6 +124,7 @@ describe('Events API (Integration)', () => {
           seatsAvailable: 50,
         },
         {
+          tenantId,
           eventCode: 'ROCK-01',
           name: 'Indie Rock Live',
           venue: 'Metro Arena',
@@ -123,6 +134,7 @@ describe('Events API (Integration)', () => {
           seatsAvailable: 120,
         },
         {
+          tenantId,
           eventCode: 'TECH-01',
           name: 'Cloud Native Conf',
           venue: 'Tech Park',
@@ -192,6 +204,7 @@ describe('Events API (Integration)', () => {
     beforeEach(async () => {
       [eventOne, eventTwo] = await Event.create([
         {
+          tenantId,
           eventCode: 'EVT-1',
           name: 'Theatre Play',
           venue: 'Grand Stage',
@@ -201,6 +214,7 @@ describe('Events API (Integration)', () => {
           seatsAvailable: 30,
         },
         {
+          tenantId,
           eventCode: 'EVT-2',
           name: 'Sports Derby',
           venue: 'National Stadium',

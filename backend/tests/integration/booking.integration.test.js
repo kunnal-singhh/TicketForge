@@ -2,6 +2,7 @@ const request = require('supertest');
 const createApp = require('../../src/app');
 const env = require('../../src/config/env');
 const { connectDatabase, disconnectDatabase } = require('../../src/config/database');
+const { Tenant } = require('../../src/models/Tenant');
 const { User } = require('../../src/models/User');
 const { Event } = require('../../src/models/Event');
 const { Booking } = require('../../src/models/Booking');
@@ -11,6 +12,7 @@ describe('Bookings API & Concurrency (Integration)', () => {
   let adminToken;
   let userOneToken;
   let userTwoToken;
+  let tenantId;
 
   async function registerAndLogin({ name, email, password, role = 'USER' }) {
     await request(app).post('/api/auth/register').send({ name, email, password });
@@ -18,7 +20,7 @@ describe('Bookings API & Concurrency (Integration)', () => {
       await User.updateOne({ email: email.toLowerCase() }, { $set: { role: 'ADMIN' } });
     }
     const loginRes = await request(app).post('/api/auth/login').send({ email, password });
-    return loginRes.body.data.token;
+    return loginRes.body.data;
   }
 
   const futureDate = (daysAhead) =>
@@ -29,6 +31,8 @@ describe('Bookings API & Concurrency (Integration)', () => {
 
   beforeAll(async () => {
     await connectDatabase(env.mongodbTestUri);
+    await Event.syncIndexes();
+    await Booking.syncIndexes();
     app = createApp();
   });
 
@@ -36,34 +40,44 @@ describe('Bookings API & Concurrency (Integration)', () => {
     await Booking.deleteMany({});
     await Event.deleteMany({});
     await User.deleteMany({});
+    await Tenant.deleteMany({});
 
-    adminToken = await registerAndLogin({
+    const adminData = await registerAndLogin({
       name: 'Admin User',
       email: 'admin@ticketforge.dev',
       password: 'Password123!',
       role: 'ADMIN',
     });
-    userOneToken = await registerAndLogin({
-      name: 'Alice',
-      email: 'alice@ticketforge.dev',
-      password: 'Password123!',
-    });
-    userTwoToken = await registerAndLogin({
-      name: 'Bob',
-      email: 'bob@ticketforge.dev',
-      password: 'Password123!',
-    });
+    adminToken = adminData.token;
+    tenantId = adminData.user.tenantId;
+
+    userOneToken = (
+      await registerAndLogin({
+        name: 'Alice',
+        email: 'alice@ticketforge.dev',
+        password: 'Password123!',
+      })
+    ).token;
+    userTwoToken = (
+      await registerAndLogin({
+        name: 'Bob',
+        email: 'bob@ticketforge.dev',
+        password: 'Password123!',
+      })
+    ).token;
   });
 
   afterAll(async () => {
     await Booking.deleteMany({});
     await Event.deleteMany({});
     await User.deleteMany({});
+    await Tenant.deleteMany({});
     await disconnectDatabase();
   });
 
   it('books tickets, snapshots price against later admin updates, and deducts seats', async () => {
     const event = await Event.create({
+      tenantId,
       eventCode: 'SNAP-01',
       name: 'Synthwave Live',
       venue: 'Neon Hall',
@@ -104,6 +118,7 @@ describe('Bookings API & Concurrency (Integration)', () => {
 
   it('rejects invalid ticket counts, overbooking, and past-event bookings without changing seats', async () => {
     const upcoming = await Event.create({
+      tenantId,
       eventCode: 'LIMIT-01',
       name: 'Small Room Show',
       venue: 'Studio',
@@ -114,6 +129,7 @@ describe('Bookings API & Concurrency (Integration)', () => {
     });
 
     const past = await Event.create({
+      tenantId,
       eventCode: 'OLD-01',
       name: 'Expired Show',
       venue: 'Old Venue',
@@ -153,6 +169,7 @@ describe('Bookings API & Concurrency (Integration)', () => {
 
   it('enforces ownership, double-cancellation guard, and atomic seat restoration on cancel', async () => {
     const event = await Event.create({
+      tenantId,
       eventCode: 'CANC-01',
       name: 'Tech Conf',
       venue: 'Expo Center',
@@ -193,6 +210,7 @@ describe('Bookings API & Concurrency (Integration)', () => {
 
   it('prevents overselling under concurrent Promise.all last-ticket contention', async () => {
     const event = await Event.create({
+      tenantId,
       eventCode: 'RACE-01',
       name: 'Sold Out Finale',
       venue: 'Main Stadium',
@@ -241,6 +259,7 @@ describe('Bookings API & Concurrency (Integration)', () => {
 
   it('deduplicates repeated POST /book requests sharing an Idempotency-Key and blocks deleting events with active bookings', async () => {
     const event = await Event.create({
+      tenantId,
       eventCode: 'IDEMP-01',
       name: 'Idempotent Gala',
       venue: 'Symphony Hall',
@@ -285,6 +304,7 @@ describe('Bookings API & Concurrency (Integration)', () => {
     expect(malformedRes.status).toBe(400);
 
     const event = await Event.create({
+      tenantId,
       eventCode: 'DEL-SAFE',
       name: 'Temporary Event',
       venue: 'Hall',
