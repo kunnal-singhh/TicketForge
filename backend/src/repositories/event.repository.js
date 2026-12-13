@@ -76,7 +76,8 @@ class EventRepository {
     if (startDate || endDate || !includePast) {
       filter.dateTime = {};
       if (startDate) {
-        filter.dateTime.$gte = startDate;
+        filter.dateTime.$gte =
+          !includePast && now && startDate < now ? now : startDate;
       } else if (!includePast && now) {
         filter.dateTime.$gt = now;
       }

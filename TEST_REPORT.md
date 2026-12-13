@@ -8,7 +8,7 @@ Generated from verified workspace test runs on `2026-12-12`.
 
 - **Command:** `cd backend && npm run test:coverage` (`jest --coverage --runInBand`)
 - **Database:** MongoDB Atlas Replica Set (`ticketforge_test` database)
-- **Status:** **PASSED** (`9/9` suites, `61/61` tests, `22.416 s`)
+- **Status:** **PASSED** (`9/9` suites, `65/65` tests, `23.812 s`)
 
 ### Passing Suites (Unit + Integration)
 - `tests/unit/auth.service.test.js`
@@ -19,7 +19,7 @@ Generated from verified workspace test runs on `2026-12-12`.
 - `tests/unit/booking.validator.test.js`
 - `tests/integration/auth.integration.test.js` — Registration, duplicate email `409`, Zod validation `400`, privilege-escalation prevention, login, and `/api/auth/me`
 - `tests/integration/event.integration.test.js` — Admin RBAC, unique `eventCode` enforcement, upcoming list, multi-filter search, update, delete, and atomic `add-seats`
-- `tests/integration/booking.integration.test.js` — Booking price snapshotting, invalid/overbook/past-event rejections, ownership & double-cancellation guard, `Idempotency-Key` replay deduplication, delete-event `409` referential-integrity guard, and concurrent `Promise.all` last-ticket contention test (`2` succeeded, `6` rejected with `409`, `seatsAvailable` remained `0`)
+- `tests/integration/booking.integration.test.js` — Booking price snapshotting, invalid/overbook/past-event rejections, ownership & double-cancellation guard, `Idempotency-Key` replay deduplication, delete-event `409` referential-integrity guard, safe `GET /api/bookings/me` after deleted cancelled-event, malformed JSON `400` handling, and concurrent `Promise.all` last-ticket contention test (`2` succeeded, `6` rejected with `409`, `seatsAvailable` remained `0`)
 
 ### Coverage Summary
 

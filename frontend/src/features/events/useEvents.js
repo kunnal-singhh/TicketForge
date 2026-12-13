@@ -37,15 +37,22 @@ export function useEvents() {
   }, []);
 
   const handleBook = useCallback(async (eventId, tickets, idempotencyKey) => {
-    const result = await bookEventTickets(eventId, tickets, idempotencyKey);
-    setEvents((prev) =>
-      prev.map((evt) =>
-        evt.id === eventId
-          ? { ...evt, seatsAvailable: result.seatsRemaining }
-          : evt
-      )
-    );
-    return result;
+    try {
+      const result = await bookEventTickets(eventId, tickets, idempotencyKey);
+      setEvents((prev) =>
+        prev.map((evt) =>
+          evt.id === eventId
+            ? { ...evt, seatsAvailable: result.seatsRemaining }
+            : evt
+        )
+      );
+      return result;
+    } catch (err) {
+      if (err.status === 409) {
+        fetchUpcomingEvents().then(setEvents).catch(() => {});
+      }
+      throw err;
+    }
   }, []);
 
   return {

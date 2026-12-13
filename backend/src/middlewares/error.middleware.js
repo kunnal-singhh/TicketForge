@@ -16,6 +16,17 @@ function errorHandler(err, _req, res, _next) {
     return res.status(err.statusCode).json(body);
   }
 
+  if (
+    err &&
+    (err.type === 'entity.parse.failed' ||
+      (err instanceof SyntaxError && err.status === 400))
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: 'Malformed JSON request body.',
+    });
+  }
+
   if (err && err.code === 11000) {
     const fields = Object.keys(err.keyPattern || err.keyValue || {});
     const fieldName = fields[0] || 'resource';

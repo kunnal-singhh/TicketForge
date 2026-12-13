@@ -8,6 +8,13 @@ const dateSchema = z.coerce
   .date({ invalid_type_error: 'Please provide a valid date and time.' })
   .refine((d) => !Number.isNaN(d.getTime()), 'Please provide a valid date and time.');
 
+const endOfDayDateSchema = z.preprocess((val) => {
+  if (typeof val === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(val.trim())) {
+    return `${val.trim()}T23:59:59.999Z`;
+  }
+  return val;
+}, dateSchema);
+
 const categorySchema = z.preprocess(
   (val) => (typeof val === 'string' ? val.trim().toLowerCase() : val),
   z.enum(EVENT_CATEGORIES, {
@@ -37,6 +44,7 @@ const createEventSchema = z.object({
   dateTime: dateSchema,
   ticketPrice: z.coerce
     .number({ invalid_type_error: 'Ticket price must be a number.' })
+    .finite('Ticket price must be a finite number.')
     .min(0, 'Ticket price cannot be negative.'),
   seatsAvailable: z.coerce
     .number({ invalid_type_error: 'Seats available must be a number.' })
@@ -62,13 +70,21 @@ const searchEventsQuerySchema = z.object({
   venue: emptyToUndefined(z.string().trim().optional()),
   category: emptyToUndefined(categorySchema.optional()),
   minPrice: emptyToUndefined(
-    z.coerce.number().min(0, 'minPrice cannot be negative.').optional()
+    z.coerce
+      .number({ invalid_type_error: 'minPrice must be a number.' })
+      .finite('minPrice must be a finite number.')
+      .min(0, 'minPrice cannot be negative.')
+      .optional()
   ),
   maxPrice: emptyToUndefined(
-    z.coerce.number().min(0, 'maxPrice cannot be negative.').optional()
+    z.coerce
+      .number({ invalid_type_error: 'maxPrice must be a number.' })
+      .finite('maxPrice must be a finite number.')
+      .min(0, 'maxPrice cannot be negative.')
+      .optional()
   ),
   startDate: emptyToUndefined(dateSchema.optional()),
-  endDate: emptyToUndefined(dateSchema.optional()),
+  endDate: emptyToUndefined(endOfDayDateSchema.optional()),
   includePast: emptyToUndefined(
     z
       .union([z.boolean(), z.enum(['true', 'false'])])

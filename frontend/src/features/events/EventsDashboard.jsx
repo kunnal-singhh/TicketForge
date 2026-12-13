@@ -243,21 +243,12 @@ export default function EventsDashboard({
                           Only {event.seatsAvailable} left!
                         </span>
                       )}
+                      {!isPast && event.seatsAvailable > 10 && (
+                        <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">
+                          Available
+                        </span>
+                      )}
                     </p>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-                      <div
-                        className={`h-full rounded-full transition-all ${
-                          isSoldOut
-                            ? 'bg-rose-500/60'
-                            : event.seatsAvailable <= 10
-                            ? 'bg-amber-400'
-                            : 'bg-emerald-500'
-                        }`}
-                        style={{
-                          width: `${Math.min(100, Math.max(isSoldOut ? 0 : 8, event.seatsAvailable))}%`,
-                        }}
-                      />
-                    </div>
                   </div>
                 </div>
 

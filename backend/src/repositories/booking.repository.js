@@ -6,10 +6,17 @@ function toPlainBooking(doc) {
   const isPopulatedEvent =
     doc.eventId && typeof doc.eventId === 'object' && doc.eventId._id;
 
+  let eventId = null;
+  if (isPopulatedEvent) {
+    eventId = doc.eventId._id.toString();
+  } else if (doc.eventId) {
+    eventId = doc.eventId.toString();
+  }
+
   return {
     id: doc._id.toString(),
     userId: doc.userId.toString(),
-    eventId: isPopulatedEvent ? doc.eventId._id.toString() : doc.eventId.toString(),
+    eventId,
     event: isPopulatedEvent
       ? {
           id: doc.eventId._id.toString(),
@@ -21,7 +28,7 @@ function toPlainBooking(doc) {
           ticketPrice: doc.eventId.ticketPrice,
           seatsAvailable: doc.eventId.seatsAvailable,
         }
-      : undefined,
+      : null,
     tickets: doc.tickets,
     unitPriceSnapshot: doc.unitPriceSnapshot,
     totalPrice: doc.totalPrice,
