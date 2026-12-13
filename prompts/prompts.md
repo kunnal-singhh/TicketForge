@@ -352,3 +352,9 @@ is it a multi tenant app or any can can see others details of bookings
 ~~~~text
 make it multi tenant use the code of auth if needed from my existing repo i have built before
 ~~~~
+
+### Prompt 45 (`2026-12-13T20:30:56+05:30`)
+
+~~~~text
+do all the prompts updated inthe file and make sure every requirement is being fullfilled which is on the document
+~~~~
