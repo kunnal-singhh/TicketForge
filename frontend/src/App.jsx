@@ -12,9 +12,9 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <div className="min-h-screen bg-slate-950 text-slate-100">
+        <div className="ticket-grid-bg min-h-screen bg-[#070913] text-slate-100">
           <Navbar />
-          <main className="mx-auto max-w-6xl px-4 py-8">
+          <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
             <Routes>
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Edit3, PlusCircle, Trash2 } from 'lucide-react';
+import { CalendarCheck2, Edit3, Flame, Layers, PlusCircle, Trash2, Users } from 'lucide-react';
 
 const CATEGORIES = ['concert', 'conference', 'sports', 'theatre', 'other'];
 
@@ -131,11 +131,14 @@ export default function AdminDashboardView({
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-white">
+      <div className="rounded-3xl border border-white/10 bg-gradient-to-r from-indigo-950/60 via-slate-900/80 to-slate-950 p-6 shadow-xl">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-widest text-indigo-300">
+          Organizer Console
+        </span>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white">
           Admin Event Management
         </h1>
-        <p className="text-sm text-slate-400">
+        <p className="mt-1 text-sm text-slate-400">
           Create, update, delete events, and allocate additional seats.
         </p>
       </div>
@@ -143,45 +146,57 @@ export default function AdminDashboardView({
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div
           data-testid="admin-kpi-total-events"
-          className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4"
+          className="rounded-2xl border border-white/10 bg-slate-900/75 p-5 shadow-lg"
         >
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-            Total Events
-          </p>
-          <p className="mt-1 text-2xl font-extrabold text-white">{totalEvents}</p>
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+              Total Events
+            </p>
+            <Layers className="h-4 w-4 text-slate-400" />
+          </div>
+          <p className="mt-2 text-3xl font-extrabold text-white">{totalEvents}</p>
         </div>
         <div
           data-testid="admin-kpi-upcoming"
-          className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4"
+          className="rounded-2xl border border-indigo-500/25 bg-indigo-950/25 p-5 shadow-lg"
         >
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-            Upcoming
-          </p>
-          <p className="mt-1 text-2xl font-extrabold text-indigo-400">{upcomingCount}</p>
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium uppercase tracking-wider text-indigo-300/80">
+              Upcoming
+            </p>
+            <CalendarCheck2 className="h-4 w-4 text-indigo-400" />
+          </div>
+          <p className="mt-2 text-3xl font-extrabold text-indigo-300">{upcomingCount}</p>
         </div>
         <div
           data-testid="admin-kpi-sold-out"
-          className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4"
+          className="rounded-2xl border border-rose-500/25 bg-rose-950/20 p-5 shadow-lg"
         >
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-            Sold Out
-          </p>
-          <p className="mt-1 text-2xl font-extrabold text-rose-400">{soldOutCount}</p>
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium uppercase tracking-wider text-rose-300/80">
+              Sold Out
+            </p>
+            <Flame className="h-4 w-4 text-rose-400" />
+          </div>
+          <p className="mt-2 text-3xl font-extrabold text-rose-400">{soldOutCount}</p>
         </div>
         <div
           data-testid="admin-kpi-total-seats"
-          className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4"
+          className="rounded-2xl border border-emerald-500/25 bg-emerald-950/20 p-5 shadow-lg"
         >
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-            Total Seats Left
-          </p>
-          <p className="mt-1 text-2xl font-extrabold text-emerald-400">{totalSeats}</p>
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium uppercase tracking-wider text-emerald-300/80">
+              Total Seats Left
+            </p>
+            <Users className="h-4 w-4 text-emerald-400" />
+          </div>
+          <p className="mt-2 text-3xl font-extrabold text-emerald-300">{totalSeats}</p>
         </div>
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-xl"
+        className="rounded-3xl border border-white/10 bg-slate-900/75 p-6 shadow-xl backdrop-blur"
       >
         <h2 className="mb-4 text-lg font-bold text-white">
           {editingId ? 'Edit Event' : 'Create New Event'}

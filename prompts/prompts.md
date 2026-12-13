@@ -190,7 +190,7 @@ go ahead
 done with option 1
 ~~~~
 
-## Git History Attribution, Endpoint Audit, Bug Fixes & Final Checklist
+## Git History Attribution, Endpoint Audit, Bug Fixes & Final Dribbble UI Redesign
 
 ### Prompt 22 (`2026-12-12T16:15:18+05:30`)
 
@@ -295,4 +295,10 @@ check throught out the assesment doc and tell me weather i have implemented all 
 
 ~~~~text
 all prompts are updated in the prompts folder
+~~~~
+
+### Prompt 36 (`2026-12-13T18:55:57+05:30`)
+
+~~~~text
+last just make the ui/ux of the web page by using soem template from dribble, and if you need something just ask me for that
 ~~~~
