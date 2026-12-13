@@ -190,7 +190,7 @@ go ahead
 done with option 1
 ~~~~
 
-## Git History Attribution, Endpoint Audit & Bug Fixes
+## Git History Attribution, Endpoint Audit, Bug Fixes & Final Checklist
 
 ### Prompt 22 (`2026-12-12T16:15:18+05:30`)
 
@@ -277,4 +277,22 @@ interested in how you leverage these tools effectively and responsibly.
 
 ~~~~text
 add co-author to all AI commits
+~~~~
+
+### Prompt 33 (`2026-12-13T18:30:38+05:30`)
+
+~~~~text
+continue
+~~~~
+
+### Prompt 34 (`2026-12-13T18:43:32+05:30`)
+
+~~~~text
+check throught out the assesment doc and tell me weather i have implemented all of the requirements in that or not
+~~~~
+
+### Prompt 35 (`2026-12-13T18:48:42+05:30`)
+
+~~~~text
+all prompts are updated in the prompts folder
 ~~~~

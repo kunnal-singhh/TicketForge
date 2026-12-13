@@ -54,8 +54,8 @@ TicketForge/
 │   │   ├── server.js           # HTTP entry point
 │   │   └── seed.js             # Idempotent demo accounts & sample events
 │   └── tests/
-│       ├── unit/               # Isolated unit tests (6 suites, 41 tests)
-│       └── integration/        # Express + Supertest + MongoDB suites (3 suites, 20 tests)
+│       ├── unit/               # Isolated unit tests (6 suites, 43 tests)
+│       └── integration/        # Express + Supertest + MongoDB suites (3 suites, 22 tests)
 └── frontend/
     └── src/
         ├── api/                # Axios client & interceptors
