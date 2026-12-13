@@ -20,8 +20,21 @@ export function useEvents() {
   }, []);
 
   useEffect(() => {
-    loadUpcoming();
-  }, [loadUpcoming]);
+    let active = true;
+    fetchUpcomingEvents()
+      .then((data) => {
+        if (active) setEvents(data);
+      })
+      .catch((err) => {
+        if (active) setError(err.message || 'Failed to load events.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleSearch = useCallback(async (filters) => {
     setLoading(true);

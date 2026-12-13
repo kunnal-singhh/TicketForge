@@ -10,7 +10,7 @@ export default function MyBookingsView({
   onCancel,
 }) {
   const [selectedPass, setSelectedPass] = useState(null);
-  const nowMs = Date.now();
+  const [nowMs] = useState(() => Date.now());
 
   return (
     <div className="space-y-6">

@@ -41,8 +41,8 @@ Generated from verified workspace test runs on `2026-12-12`.
 
 ## 2. Frontend Component Tests (`vitest run`)
 
-- **Command:** `cd frontend && npm test`
-- **Status:** **PASSED** (`4/4` files, `8/8` tests, `7.85 s`)
+- **Command:** `cd frontend && npm run lint && npm test`
+- **Status:** **PASSED** (`eslint .` 0 errors; `4/4` files, `8/8` tests, `6.96 s`)
 
 | Test File | Tests | Result |
 | --- | ---: | --- |
@@ -56,4 +56,4 @@ Generated from verified workspace test runs on `2026-12-12`.
 ## 3. Frontend Production Build (`vite build`)
 
 - **Command:** `cd frontend && npm run build`
-- **Status:** **PASSED** (`1.07 s`, `1673` modules transformed; outputs `dist/index.html`, CSS `56.32 kB`, JS `380.94 kB`)
+- **Status:** **PASSED** (`719 ms`, `1675` modules transformed; outputs `dist/index.html`, CSS `56.32 kB`, JS `381.25 kB`)

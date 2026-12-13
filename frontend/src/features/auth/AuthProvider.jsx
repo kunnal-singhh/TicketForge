@@ -1,12 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import http, {
   clearStoredSession,
   getStoredToken,
   getStoredUser,
   setStoredSession,
 } from '../../api/http';
-
-export const AuthContext = createContext(null);
+import { AuthContext } from './authContext';
 
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => getStoredToken());
@@ -27,8 +26,8 @@ export function AuthProvider({ children }) {
           setUser(res.data.data.user);
           setStoredSession(token, res.data.data.user);
         }
-      } catch {
-        if (active) {
+      } catch (err) {
+        if (active && err.status === 401) {
           clearStoredSession();
           setToken(null);
           setUser(null);
@@ -83,12 +82,4 @@ export function AuthProvider({ children }) {
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth() {
-  const ctx = useContext(AuthContext);
-  if (!ctx) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return ctx;
 }

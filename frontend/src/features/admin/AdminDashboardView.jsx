@@ -38,6 +38,7 @@ export default function AdminDashboardView({
   const [feedback, setFeedback] = useState('');
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [nowMs] = useState(() => Date.now());
 
   function updateField(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -121,7 +122,6 @@ export default function AdminDashboardView({
     }
   }
 
-  const nowMs = Date.now();
   const totalEvents = events.length;
   const upcomingCount = events.filter(
     (evt) => new Date(evt.dateTime).getTime() > nowMs

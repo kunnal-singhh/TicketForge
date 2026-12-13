@@ -21,8 +21,21 @@ export function useBookings() {
   }, []);
 
   useEffect(() => {
-    loadBookings();
-  }, [loadBookings]);
+    let active = true;
+    fetchMyBookings()
+      .then((data) => {
+        if (active) setBookings(data);
+      })
+      .catch((err) => {
+        if (active) setError(err.message || 'Failed to load bookings.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleCancel = useCallback(async (bookingId) => {
     setCancellingId(bookingId);

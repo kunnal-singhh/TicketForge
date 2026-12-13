@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import LoginPage from '../LoginPage';
 import RegisterPage from '../RegisterPage';
-import { AuthContext } from '../AuthContext';
+import { AuthContext } from '../authContext';
 
 function renderWithAuth(ui, authOverrides = {}) {
   const value = {

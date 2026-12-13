@@ -190,7 +190,7 @@ go ahead
 done with option 1
 ~~~~
 
-## Git History Attribution, Endpoint Audit, Bug Fixes & Final Dribbble UI Redesign
+## Git History Attribution, Endpoint Audit, Bug Fixes & Dribbble UI / Lint Fixes
 
 ### Prompt 22 (`2026-12-12T16:15:18+05:30`)
 
@@ -301,4 +301,22 @@ all prompts are updated in the prompts folder
 
 ~~~~text
 last just make the ui/ux of the web page by using soem template from dribble, and if you need something just ask me for that
+~~~~
+
+### Prompt 37 (`2026-12-13T19:00:37+05:30`)
+
+~~~~text
+check the frontend why oit's not working
+~~~~
+
+### Prompt 38 (`2026-12-13T19:06:54+05:30`)
+
+~~~~text
+continue
+~~~~
+
+### Prompt 39 (`2026-12-13T19:12:45+05:30`)
+
+~~~~text
+continue
 ~~~~

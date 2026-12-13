@@ -12,22 +12,22 @@ export function useAdminEvents() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const loadEvents = useCallback(async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const data = await fetchAllEventsAdmin();
-      setEvents(data);
-    } catch (err) {
-      setError(err.message || 'Failed to load events.');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    loadEvents();
-  }, [loadEvents]);
+    let active = true;
+    fetchAllEventsAdmin()
+      .then((data) => {
+        if (active) setEvents(data);
+      })
+      .catch((err) => {
+        if (active) setError(err.message || 'Failed to load events.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleCreate = useCallback(async (payload) => {
     const created = await createEventAdmin(payload);

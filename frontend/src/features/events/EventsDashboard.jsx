@@ -65,6 +65,7 @@ export default function EventsDashboard({
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [successMsg, setSuccessMsg] = useState('');
+  const [nowMs] = useState(() => Date.now());
 
   function updateFilter(field, value) {
     setFilters((prev) => ({ ...prev, [field]: value }));
@@ -99,7 +100,6 @@ export default function EventsDashboard({
     );
   }
 
-  const nowMs = Date.now();
   const availableCount = events.filter(
     (e) => e.seatsAvailable > 0 && new Date(e.dateTime).getTime() > nowMs
   ).length;

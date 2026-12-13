@@ -1,6 +1,6 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Calendar, LogOut, ShieldCheck, Ticket } from 'lucide-react';
-import { useAuth } from '../features/auth/AuthContext';
+import { useAuth } from '../features/auth/useAuth';
 
 export default function Navbar() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
