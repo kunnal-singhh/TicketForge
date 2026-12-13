@@ -276,4 +276,42 @@ describe('Bookings API & Concurrency (Integration)', () => {
       .set('Authorization', `Bearer ${adminToken}`);
     expect(deleteBlocked.status).toBe(409);
   });
+
+  it('returns 200 cleanly from GET /api/bookings/me when a cancelled booking event was deleted and returns 400 on malformed JSON', async () => {
+    const malformedRes = await request(app)
+      .post('/api/auth/login')
+      .set('Content-Type', 'application/json')
+      .send('{bad json');
+    expect(malformedRes.status).toBe(400);
+
+    const event = await Event.create({
+      eventCode: 'DEL-SAFE',
+      name: 'Temporary Event',
+      venue: 'Hall',
+      category: 'concert',
+      dateTime: futureDate(4),
+      ticketPrice: 25,
+      seatsAvailable: 10,
+    });
+
+    const bookRes = await request(app)
+      .post(`/api/events/${event._id}/book`)
+      .set('Authorization', `Bearer ${userOneToken}`)
+      .send({ tickets: 1 });
+    await request(app)
+      .post(`/api/bookings/${bookRes.body.data.booking.id}/cancel`)
+      .set('Authorization', `Bearer ${userOneToken}`);
+
+    const delRes = await request(app)
+      .delete(`/api/events/${event._id}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(delRes.status).toBe(200);
+
+    const myBookingsRes = await request(app)
+      .get('/api/bookings/me')
+      .set('Authorization', `Bearer ${userOneToken}`);
+    expect(myBookingsRes.status).toBe(200);
+    expect(myBookingsRes.body.data.bookings).toHaveLength(1);
+    expect(myBookingsRes.body.data.bookings[0].event).toBeNull();
+  });
 });

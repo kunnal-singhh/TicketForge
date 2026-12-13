@@ -165,6 +165,24 @@ describe('Events API (Integration)', () => {
       expect(byVenueAndDate.body.data.events).toHaveLength(1);
       expect(byVenueAndDate.body.data.events[0].eventCode).toBe('TECH-01');
     });
+
+    it('includes events on date-only endDate and rejects Infinity price filters', async () => {
+      const targetDate = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000)
+        .toISOString()
+        .slice(0, 10);
+
+      const sameDayRes = await request(app)
+        .get(`/api/events/search?endDate=${targetDate}`)
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(sameDayRes.status).toBe(200);
+      expect(sameDayRes.body.data.events.some((e) => e.eventCode === 'ROCK-01')).toBe(true);
+
+      const infRes = await request(app)
+        .get('/api/events/search?maxPrice=Infinity')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(infRes.status).toBe(400);
+    });
   });
 
   describe('PUT /api/events/:id, POST /api/events/:id/add-seats & DELETE /api/events/:id', () => {
