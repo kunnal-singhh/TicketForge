@@ -19,7 +19,24 @@ function createAuthMiddleware({ tokenService, userRepository }) {
         return next(new ApiError(401, 'User associated with token no longer exists.'));
       }
 
+      const headerTenantId = req.headers['x-tenant-id'];
+      if (headerTenantId && user.tenantId && String(headerTenantId).trim() !== user.tenantId) {
+        return next(new ApiError(403, 'Forbidden. Cross-tenant access denied.'));
+      }
+
+      const headerTenantSlug = req.headers['x-tenant-slug'];
+      if (
+        headerTenantSlug &&
+        user.tenantSlug &&
+        String(headerTenantSlug).trim().toLowerCase() !== user.tenantSlug
+      ) {
+        return next(new ApiError(403, 'Forbidden. Cross-tenant access denied.'));
+      }
+
       req.user = user;
+      if (user.tenantId) {
+        req.tenantId = user.tenantId;
+      }
       return next();
     } catch (_err) {
       return next(new ApiError(401, 'Invalid or expired token.'));

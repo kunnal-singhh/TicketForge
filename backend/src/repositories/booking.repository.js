@@ -15,6 +15,7 @@ function toPlainBooking(doc) {
 
   return {
     id: doc._id.toString(),
+    tenantId: doc.tenantId ? doc.tenantId.toString() : null,
     userId: doc.userId.toString(),
     eventId,
     event: isPopulatedEvent
@@ -40,28 +41,40 @@ function toPlainBooking(doc) {
   };
 }
 
+function withTenant(filter, tenantId) {
+  return tenantId ? { ...filter, tenantId } : filter;
+}
+
 class BookingRepository {
   async create(data, session = null) {
     const docs = await Booking.create([data], { session });
     return toPlainBooking(docs[0]);
   }
 
-  async findById(id, session = null) {
-    const doc = await Booking.findById(id, null, { session }).lean();
+  async findById(id, session = null, tenantId = null) {
+    const doc = await Booking.findOne(withTenant({ _id: id }, tenantId), null, {
+      session,
+    }).lean();
     return toPlainBooking(doc);
   }
 
-  async findByIdempotencyKey(userId, idempotencyKey, session = null) {
-    const doc = await Booking.findOne({ userId, idempotencyKey }, null, { session }).lean();
+  async findByIdempotencyKey(userId, idempotencyKey, session = null, tenantId = null) {
+    const doc = await Booking.findOne(
+      withTenant({ userId, idempotencyKey }, tenantId),
+      null,
+      { session }
+    ).lean();
     return toPlainBooking(doc);
   }
 
-  async countConfirmedByEventId(eventId) {
-    return Booking.countDocuments({ eventId, status: 'confirmed' });
+  async countConfirmedByEventId(eventId, tenantId = null) {
+    return Booking.countDocuments(
+      withTenant({ eventId, status: 'confirmed' }, tenantId)
+    );
   }
 
-  async findByUserId(userId) {
-    const docs = await Booking.find({ userId })
+  async findByUserId(userId, tenantId = null) {
+    const docs = await Booking.find(withTenant({ userId }, tenantId))
       .populate(
         'eventId',
         'eventCode name venue category dateTime ticketPrice seatsAvailable'
@@ -71,9 +84,15 @@ class BookingRepository {
     return docs.map(toPlainBooking);
   }
 
-  async markCancelledIfConfirmed(bookingId, userId, cancelledAt, session = null) {
+  async markCancelledIfConfirmed(
+    bookingId,
+    userId,
+    cancelledAt,
+    session = null,
+    tenantId = null
+  ) {
     const doc = await Booking.findOneAndUpdate(
-      { _id: bookingId, userId, status: 'confirmed' },
+      withTenant({ _id: bookingId, userId, status: 'confirmed' }, tenantId),
       { $set: { status: 'cancelled', cancelledAt } },
       { new: true, session }
     );

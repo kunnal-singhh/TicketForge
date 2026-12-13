@@ -7,14 +7,17 @@ class EventService {
     this.now = now;
   }
 
-  async createEvent(payload, adminUserId) {
+  async createEvent(payload, adminUserId, tenantId = null) {
     const normalizedCode = payload.eventCode.trim().toUpperCase();
-    const existing = await this.eventRepository.findByCode(normalizedCode);
+    const existing = tenantId
+      ? await this.eventRepository.findByCode(normalizedCode, tenantId)
+      : await this.eventRepository.findByCode(normalizedCode);
     if (existing) {
       throw new ApiError(409, `Event code '${normalizedCode}' already exists.`);
     }
 
     return this.eventRepository.create({
+      ...(tenantId ? { tenantId } : {}),
       eventCode: normalizedCode,
       name: payload.name.trim(),
       venue: payload.venue.trim(),
@@ -26,19 +29,23 @@ class EventService {
     });
   }
 
-  async listUpcomingEvents() {
-    return this.eventRepository.findUpcoming(this.now());
+  async listUpcomingEvents(tenantId = null) {
+    return tenantId
+      ? this.eventRepository.findUpcoming(this.now(), tenantId)
+      : this.eventRepository.findUpcoming(this.now());
   }
 
-  async getEventById(id) {
-    const event = await this.eventRepository.findById(id);
+  async getEventById(id, tenantId = null) {
+    const event = tenantId
+      ? await this.eventRepository.findById(id, null, tenantId)
+      : await this.eventRepository.findById(id);
     if (!event) {
       throw new ApiError(404, 'Event not found.');
     }
     return event;
   }
 
-  async searchEvents(query = {}) {
+  async searchEvents(query = {}, tenantId = null) {
     const minPrice = query.minPrice !== undefined ? Number(query.minPrice) : undefined;
     const maxPrice = query.maxPrice !== undefined ? Number(query.maxPrice) : undefined;
     const startDate = query.startDate ? new Date(query.startDate) : undefined;
@@ -53,6 +60,7 @@ class EventService {
     }
 
     return this.eventRepository.search({
+      ...(tenantId ? { tenantId } : {}),
       name: query.name ? query.name.trim() : undefined,
       venue: query.venue ? query.venue.trim() : undefined,
       category: query.category ? query.category.trim().toLowerCase() : undefined,
@@ -65,8 +73,10 @@ class EventService {
     });
   }
 
-  async updateEvent(id, payload) {
-    const existingEvent = await this.eventRepository.findById(id);
+  async updateEvent(id, payload, tenantId = null) {
+    const existingEvent = tenantId
+      ? await this.eventRepository.findById(id, null, tenantId)
+      : await this.eventRepository.findById(id);
     if (!existingEvent) {
       throw new ApiError(404, 'Event not found.');
     }
@@ -74,7 +84,9 @@ class EventService {
     const updates = { ...payload };
     if (updates.eventCode !== undefined) {
       const normalizedCode = updates.eventCode.trim().toUpperCase();
-      const collision = await this.eventRepository.findByCode(normalizedCode);
+      const collision = tenantId
+        ? await this.eventRepository.findByCode(normalizedCode, tenantId)
+        : await this.eventRepository.findByCode(normalizedCode);
       if (collision && collision.id !== id) {
         throw new ApiError(409, `Event code '${normalizedCode}' already exists.`);
       }
@@ -86,12 +98,16 @@ class EventService {
     if (updates.category !== undefined) updates.category = updates.category.toLowerCase();
     if (updates.dateTime !== undefined) updates.dateTime = new Date(updates.dateTime);
 
-    return this.eventRepository.updateById(id, updates);
+    return tenantId
+      ? this.eventRepository.updateById(id, updates, tenantId)
+      : this.eventRepository.updateById(id, updates);
   }
 
-  async deleteEvent(id) {
+  async deleteEvent(id, tenantId = null) {
     if (this.bookingRepository) {
-      const confirmedCount = await this.bookingRepository.countConfirmedByEventId(id);
+      const confirmedCount = tenantId
+        ? await this.bookingRepository.countConfirmedByEventId(id, tenantId)
+        : await this.bookingRepository.countConfirmedByEventId(id);
       if (confirmedCount > 0) {
         throw new ApiError(
           409,
@@ -99,15 +115,19 @@ class EventService {
         );
       }
     }
-    const deleted = await this.eventRepository.deleteById(id);
+    const deleted = tenantId
+      ? await this.eventRepository.deleteById(id, tenantId)
+      : await this.eventRepository.deleteById(id);
     if (!deleted) {
       throw new ApiError(404, 'Event not found.');
     }
     return deleted;
   }
 
-  async addSeats(id, seats) {
-    const updated = await this.eventRepository.incrementSeats(id, seats);
+  async addSeats(id, seats, tenantId = null) {
+    const updated = tenantId
+      ? await this.eventRepository.incrementSeats(id, seats, null, tenantId)
+      : await this.eventRepository.incrementSeats(id, seats);
     if (!updated) {
       throw new ApiError(404, 'Event not found.');
     }

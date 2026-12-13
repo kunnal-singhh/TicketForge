@@ -13,7 +13,7 @@ class BookingService {
     this.now = now;
   }
 
-  async bookEvent({ userId, eventId, tickets, idempotencyKey }) {
+  async bookEvent({ userId, tenantId = null, eventId, tickets, idempotencyKey }) {
     const currentTime = this.now();
     const normalizedKey =
       typeof idempotencyKey === 'string' && idempotencyKey.trim()
@@ -22,11 +22,18 @@ class BookingService {
 
     return this.transactionManager.runInTransaction(async (session) => {
       if (normalizedKey) {
-        const existing = await this.bookingRepository.findByIdempotencyKey(
-          userId,
-          normalizedKey,
-          session
-        );
+        const existing = tenantId
+          ? await this.bookingRepository.findByIdempotencyKey(
+              userId,
+              normalizedKey,
+              session,
+              tenantId
+            )
+          : await this.bookingRepository.findByIdempotencyKey(
+              userId,
+              normalizedKey,
+              session
+            );
         if (existing) {
           if (existing.eventId !== eventId || existing.tickets !== tickets) {
             throw new ApiError(
@@ -34,7 +41,9 @@ class BookingService {
               'Idempotency-Key was already used with different booking parameters.'
             );
           }
-          const event = await this.eventRepository.findById(eventId, session);
+          const event = tenantId
+            ? await this.eventRepository.findById(eventId, session, tenantId)
+            : await this.eventRepository.findById(eventId, session);
           return {
             booking: existing,
             seatsRemaining: event ? event.seatsAvailable : null,
@@ -43,15 +52,25 @@ class BookingService {
         }
       }
 
-      const updatedEvent = await this.eventRepository.reserveSeatsIfAvailable(
-        eventId,
-        tickets,
-        currentTime,
-        session
-      );
+      const updatedEvent = tenantId
+        ? await this.eventRepository.reserveSeatsIfAvailable(
+            eventId,
+            tickets,
+            currentTime,
+            session,
+            tenantId
+          )
+        : await this.eventRepository.reserveSeatsIfAvailable(
+            eventId,
+            tickets,
+            currentTime,
+            session
+          );
 
       if (!updatedEvent) {
-        const event = await this.eventRepository.findById(eventId, session);
+        const event = tenantId
+          ? await this.eventRepository.findById(eventId, session, tenantId)
+          : await this.eventRepository.findById(eventId, session);
         if (!event) {
           throw new ApiError(404, 'Event not found.');
         }
@@ -72,6 +91,7 @@ class BookingService {
 
       const booking = await this.bookingRepository.create(
         {
+          ...(tenantId ? { tenantId } : {}),
           userId,
           eventId,
           tickets,
@@ -91,15 +111,19 @@ class BookingService {
     });
   }
 
-  async getMyBookings(userId) {
-    return this.bookingRepository.findByUserId(userId);
+  async getMyBookings(userId, tenantId = null) {
+    return tenantId
+      ? this.bookingRepository.findByUserId(userId, tenantId)
+      : this.bookingRepository.findByUserId(userId);
   }
 
-  async cancelBooking({ bookingId, userId }) {
+  async cancelBooking({ bookingId, userId, tenantId = null }) {
     const currentTime = this.now();
 
     return this.transactionManager.runInTransaction(async (session) => {
-      const booking = await this.bookingRepository.findById(bookingId, session);
+      const booking = tenantId
+        ? await this.bookingRepository.findById(bookingId, session, tenantId)
+        : await this.bookingRepository.findById(bookingId, session);
       if (!booking) {
         throw new ApiError(404, 'Booking not found.');
       }
@@ -110,7 +134,9 @@ class BookingService {
         throw new ApiError(409, 'Booking has already been cancelled.');
       }
 
-      const event = await this.eventRepository.findById(booking.eventId, session);
+      const event = tenantId
+        ? await this.eventRepository.findById(booking.eventId, session, tenantId)
+        : await this.eventRepository.findById(booking.eventId, session);
       if (!event) {
         throw new ApiError(404, 'Associated event no longer exists.');
       }
@@ -121,22 +147,37 @@ class BookingService {
         );
       }
 
-      const cancelledBooking = await this.bookingRepository.markCancelledIfConfirmed(
-        bookingId,
-        userId,
-        currentTime,
-        session
-      );
+      const cancelledBooking = tenantId
+        ? await this.bookingRepository.markCancelledIfConfirmed(
+            bookingId,
+            userId,
+            currentTime,
+            session,
+            tenantId
+          )
+        : await this.bookingRepository.markCancelledIfConfirmed(
+            bookingId,
+            userId,
+            currentTime,
+            session
+          );
 
       if (!cancelledBooking) {
         throw new ApiError(409, 'Booking has already been cancelled.');
       }
 
-      const updatedEvent = await this.eventRepository.incrementSeats(
-        booking.eventId,
-        booking.tickets,
-        session
-      );
+      const updatedEvent = tenantId
+        ? await this.eventRepository.incrementSeats(
+            booking.eventId,
+            booking.tickets,
+            session,
+            tenantId
+          )
+        : await this.eventRepository.incrementSeats(
+            booking.eventId,
+            booking.tickets,
+            session
+          );
 
       return {
         booking: cancelledBooking,

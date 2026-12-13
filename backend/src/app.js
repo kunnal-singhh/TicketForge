@@ -4,6 +4,7 @@ const helmet = require('helmet');
 const { rateLimit } = require('express-rate-limit');
 
 const env = require('./config/env');
+const TenantRepository = require('./repositories/tenant.repository');
 const UserRepository = require('./repositories/user.repository');
 const EventRepository = require('./repositories/event.repository');
 const BookingRepository = require('./repositories/booking.repository');
@@ -37,6 +38,7 @@ function createApp(overrides = {}) {
   app.use('/api', apiLimiter);
 
   // Composition root with Dependency Injection
+  const tenantRepository = overrides.tenantRepository || new TenantRepository();
   const userRepository = overrides.userRepository || new UserRepository();
   const eventRepository = overrides.eventRepository || new EventRepository();
   const bookingRepository = overrides.bookingRepository || new BookingRepository();
@@ -48,7 +50,12 @@ function createApp(overrides = {}) {
 
   const authService =
     overrides.authService ||
-    new AuthService({ userRepository, passwordService, tokenService });
+    new AuthService({
+      userRepository,
+      tenantRepository,
+      passwordService,
+      tokenService,
+    });
   const eventService =
     overrides.eventService ||
     new EventService({ eventRepository, bookingRepository });

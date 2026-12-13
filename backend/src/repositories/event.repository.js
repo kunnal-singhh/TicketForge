@@ -8,6 +8,7 @@ function toPlainEvent(doc) {
   if (!doc) return null;
   return {
     id: doc._id.toString(),
+    tenantId: doc.tenantId ? doc.tenantId.toString() : null,
     eventCode: doc.eventCode,
     name: doc.name,
     venue: doc.venue,
@@ -21,14 +22,22 @@ function toPlainEvent(doc) {
   };
 }
 
+function withTenant(filter, tenantId) {
+  return tenantId ? { ...filter, tenantId } : filter;
+}
+
 class EventRepository {
-  async findByCode(eventCode) {
-    const doc = await Event.findOne({ eventCode: eventCode.trim().toUpperCase() }).lean();
+  async findByCode(eventCode, tenantId = null) {
+    const doc = await Event.findOne(
+      withTenant({ eventCode: eventCode.trim().toUpperCase() }, tenantId)
+    ).lean();
     return toPlainEvent(doc);
   }
 
-  async findById(id, session = null) {
-    const doc = await Event.findById(id, null, { session }).lean();
+  async findById(id, session = null, tenantId = null) {
+    const doc = await Event.findOne(withTenant({ _id: id }, tenantId), null, {
+      session,
+    }).lean();
     return toPlainEvent(doc);
   }
 
@@ -37,14 +46,15 @@ class EventRepository {
     return toPlainEvent(doc);
   }
 
-  async findUpcoming(now) {
-    const docs = await Event.find({ dateTime: { $gt: now } })
+  async findUpcoming(now, tenantId = null) {
+    const docs = await Event.find(withTenant({ dateTime: { $gt: now } }, tenantId))
       .sort({ dateTime: 1 })
       .lean();
     return docs.map(toPlainEvent);
   }
 
   async search({
+    tenantId = null,
     name,
     venue,
     category,
@@ -55,7 +65,7 @@ class EventRepository {
     includePast = false,
     now,
   }) {
-    const filter = {};
+    const filter = withTenant({}, tenantId);
 
     if (name) {
       filter.name = { $regex: escapeRegex(name), $options: 'i' };
@@ -90,36 +100,39 @@ class EventRepository {
     return docs.map(toPlainEvent);
   }
 
-  async updateById(id, updates) {
-    const doc = await Event.findByIdAndUpdate(
-      id,
+  async updateById(id, updates, tenantId = null) {
+    const doc = await Event.findOneAndUpdate(
+      withTenant({ _id: id }, tenantId),
       { $set: updates },
       { new: true, runValidators: true }
     );
     return toPlainEvent(doc);
   }
 
-  async deleteById(id) {
-    const doc = await Event.findByIdAndDelete(id);
+  async deleteById(id, tenantId = null) {
+    const doc = await Event.findOneAndDelete(withTenant({ _id: id }, tenantId));
     return toPlainEvent(doc);
   }
 
-  async incrementSeats(id, seats, session = null) {
-    const doc = await Event.findByIdAndUpdate(
-      id,
+  async incrementSeats(id, seats, session = null, tenantId = null) {
+    const doc = await Event.findOneAndUpdate(
+      withTenant({ _id: id }, tenantId),
       { $inc: { seatsAvailable: seats } },
       { new: true, runValidators: true, session }
     );
     return toPlainEvent(doc);
   }
 
-  async reserveSeatsIfAvailable(id, tickets, now, session = null) {
+  async reserveSeatsIfAvailable(id, tickets, now, session = null, tenantId = null) {
     const doc = await Event.findOneAndUpdate(
-      {
-        _id: id,
-        dateTime: { $gt: now },
-        seatsAvailable: { $gte: tickets },
-      },
+      withTenant(
+        {
+          _id: id,
+          dateTime: { $gt: now },
+          seatsAvailable: { $gte: tickets },
+        },
+        tenantId
+      ),
       { $inc: { seatsAvailable: -tickets } },
       { new: true, runValidators: true, session }
     );

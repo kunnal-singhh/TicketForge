@@ -60,6 +60,11 @@ export default function Navbar() {
             </div>
 
             <div className="flex items-center gap-2.5 pl-1">
+              {user?.tenantSlug && (
+                <span className="hidden rounded-full border border-violet-400/30 bg-violet-500/15 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-violet-200 md:inline-block">
+                  {user.tenantName || user.tenantSlug}
+                </span>
+              )}
               <div className="hidden items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.03] py-1 pr-3 pl-1.5 sm:flex">
                 <div className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-500/20 text-xs font-bold text-indigo-300">
                   {initials}

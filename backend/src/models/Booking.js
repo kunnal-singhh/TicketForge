@@ -4,6 +4,12 @@ const BOOKING_STATUSES = ['confirmed', 'cancelled'];
 
 const bookingSchema = new mongoose.Schema(
   {
+    tenantId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Tenant',
+      required: true,
+      index: true,
+    },
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -61,9 +67,9 @@ const bookingSchema = new mongoose.Schema(
   }
 );
 
-bookingSchema.index({ userId: 1, bookedAt: -1 });
+bookingSchema.index({ tenantId: 1, userId: 1, bookedAt: -1 });
 bookingSchema.index(
-  { userId: 1, idempotencyKey: 1 },
+  { tenantId: 1, userId: 1, idempotencyKey: 1 },
   { unique: true, sparse: true }
 );
 

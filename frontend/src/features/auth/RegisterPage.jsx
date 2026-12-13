@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Lock, Mail, Sparkles, Ticket, User, Zap } from 'lucide-react';
+import { ArrowRight, Building2, Lock, Mail, Sparkles, Ticket, User, Zap } from 'lucide-react';
 import { useAuth } from './useAuth';
 
 export default function RegisterPage() {
@@ -9,6 +9,7 @@ export default function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [tenantSlug, setTenantSlug] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -17,7 +18,12 @@ export default function RegisterPage() {
     setError('');
     setSubmitting(true);
     try {
-      await register({ name, email, password });
+      await register({
+        name,
+        email,
+        password,
+        ...(tenantSlug.trim() ? { tenantSlug: tenantSlug.trim().toLowerCase() } : {}),
+      });
       navigate('/');
     } catch (err) {
       setError(err.message || 'Unable to register.');
@@ -133,6 +139,23 @@ export default function RegisterPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="At least 6 characters"
+                  className="w-full rounded-xl border border-white/10 bg-slate-950/80 py-2.5 pr-3 pl-10 text-sm text-white placeholder-slate-500 transition focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="reg-tenant" className="mb-1.5 block text-sm font-medium text-slate-300">
+                Workspace Slug <span className="text-xs text-slate-500">(optional)</span>
+              </label>
+              <div className="relative">
+                <Building2 className="pointer-events-none absolute top-3 left-3.5 h-4 w-4 text-slate-500" />
+                <input
+                  id="reg-tenant"
+                  type="text"
+                  value={tenantSlug}
+                  onChange={(e) => setTenantSlug(e.target.value)}
+                  placeholder="e.g. nova-events (leave blank for default)"
                   className="w-full rounded-xl border border-white/10 bg-slate-950/80 py-2.5 pr-3 pl-10 text-sm text-white placeholder-slate-500 transition focus:border-indigo-500 focus:outline-none"
                 />
               </div>

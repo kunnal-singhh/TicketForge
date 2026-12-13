@@ -1,5 +1,30 @@
 const { z } = require('zod');
 
+const optionalSlugSchema = z.preprocess(
+  (val) => (typeof val === 'string' && val.trim() === '' ? undefined : val),
+  z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(
+      /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+      'Workspace slug may only contain lowercase letters, numbers, and hyphens.'
+    )
+    .min(2, 'Workspace slug must be at least 2 characters.')
+    .max(50, 'Workspace slug must be at most 50 characters.')
+    .optional()
+);
+
+const optionalTenantNameSchema = z.preprocess(
+  (val) => (typeof val === 'string' && val.trim() === '' ? undefined : val),
+  z
+    .string()
+    .trim()
+    .min(2, 'Workspace name must be at least 2 characters.')
+    .max(100, 'Workspace name must be at most 100 characters.')
+    .optional()
+);
+
 const registerSchema = z.object({
   name: z
     .string({ required_error: 'Name is required.' })
@@ -14,6 +39,8 @@ const registerSchema = z.object({
     .string({ required_error: 'Password is required.' })
     .min(6, 'Password must be at least 6 characters.')
     .max(128, 'Password must be at most 128 characters.'),
+  tenantSlug: optionalSlugSchema,
+  tenantName: optionalTenantNameSchema,
 });
 
 const loginSchema = z.object({
@@ -24,6 +51,7 @@ const loginSchema = z.object({
   password: z
     .string({ required_error: 'Password is required.' })
     .min(1, 'Password is required.'),
+  tenantSlug: optionalSlugSchema,
 });
 
 module.exports = {

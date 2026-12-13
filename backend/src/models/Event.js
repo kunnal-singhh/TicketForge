@@ -4,13 +4,17 @@ const EVENT_CATEGORIES = ['concert', 'conference', 'sports', 'theatre', 'other']
 
 const eventSchema = new mongoose.Schema(
   {
+    tenantId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Tenant',
+      required: true,
+      index: true,
+    },
     eventCode: {
       type: String,
       required: true,
-      unique: true,
       uppercase: true,
       trim: true,
-      index: true,
     },
     name: {
       type: String,
@@ -59,8 +63,9 @@ const eventSchema = new mongoose.Schema(
   }
 );
 
-eventSchema.index({ category: 1, dateTime: 1 });
-eventSchema.index({ ticketPrice: 1, dateTime: 1 });
+eventSchema.index({ tenantId: 1, eventCode: 1 }, { unique: true });
+eventSchema.index({ tenantId: 1, category: 1, dateTime: 1 });
+eventSchema.index({ tenantId: 1, ticketPrice: 1, dateTime: 1 });
 eventSchema.index({ name: 'text', venue: 'text' });
 
 const Event = mongoose.model('Event', eventSchema);

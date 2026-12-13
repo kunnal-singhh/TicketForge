@@ -29,6 +29,12 @@ const userSchema = new mongoose.Schema(
       default: 'USER',
       required: true,
     },
+    tenantId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Tenant',
+      required: true,
+      index: true,
+    },
   },
   {
     timestamps: true,
@@ -36,11 +42,25 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.methods.toSafeObject = function toSafeObject() {
+  const populatedTenant =
+    this.tenantId && typeof this.tenantId === 'object' && this.tenantId._id;
+
   return {
     id: this._id.toString(),
     name: this.name,
     email: this.email,
     role: this.role,
+    tenantId: populatedTenant
+      ? this.tenantId._id.toString()
+      : this.tenantId
+      ? this.tenantId.toString()
+      : null,
+    ...(populatedTenant
+      ? {
+          tenantSlug: this.tenantId.slug,
+          tenantName: this.tenantId.name,
+        }
+      : {}),
     createdAt: this.createdAt,
   };
 };

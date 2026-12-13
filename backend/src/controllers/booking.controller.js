@@ -7,6 +7,7 @@ function createBookingController(bookingService) {
       const idempotencyKey = req.get('Idempotency-Key');
       const result = await bookingService.bookEvent({
         userId: req.user.id,
+        tenantId: req.user.tenantId,
         eventId: req.params.id,
         tickets: req.body.tickets,
         idempotencyKey,
@@ -21,7 +22,10 @@ function createBookingController(bookingService) {
     }),
 
     getMyBookings: asyncHandler(async (req, res) => {
-      const bookings = await bookingService.getMyBookings(req.user.id);
+      const bookings = await bookingService.getMyBookings(
+        req.user.id,
+        req.user.tenantId
+      );
       return res
         .status(200)
         .json(new ApiResponse(200, { bookings }, 'Bookings retrieved successfully.'));
@@ -31,6 +35,7 @@ function createBookingController(bookingService) {
       const result = await bookingService.cancelBooking({
         bookingId: req.params.id,
         userId: req.user.id,
+        tenantId: req.user.tenantId,
       });
       return res
         .status(200)
